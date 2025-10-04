@@ -17,12 +17,22 @@ import {
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Leaf, Recycle, TreePine, Shield, LockIcon, HomeIcon, Eye, EyeOff } from "lucide-react";
+import {
+  Leaf,
+  Recycle,
+  TreePine,
+  Shield,
+  LockIcon,
+  HomeIcon,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 import logo from "@/assets/logo.png";
 import Meta from "@/components/Meta";
 import { useAuth } from "@/context/AuthContext";
 import { useLocalStorage } from "@/context/UseLocalStorage";
 import { SuccessMessage } from "@/components/SuccessMessage";
+import { Link } from "@tanstack/react-router";
 
 // Zod schema for login form validation
 const loginSchema = z.object({
@@ -124,18 +134,39 @@ export default function LoginPage() {
           {/* Wave Pattern Background */}
           <div className="absolute inset-0">
             {/* Organic flowing wave from bottom-right */}
-            <svg className="absolute bottom-0 right-0 w-3/4 h-48 opacity-5" viewBox="0 0 600 120" preserveAspectRatio="none">
-              <path d="M0,120 C150,80 300,40 450,60 C500,70 550,50 600,80 L600,120 Z" fill="rgba(0,0,0,0.12)"/>
+            <svg
+              className="absolute bottom-0 right-0 w-3/4 h-48 opacity-5"
+              viewBox="0 0 600 120"
+              preserveAspectRatio="none"
+            >
+              <path
+                d="M0,120 C150,80 300,40 450,60 C500,70 550,50 600,80 L600,120 Z"
+                fill="rgba(0,0,0,0.12)"
+              />
             </svg>
-            
+
             {/* Curved wave accent from bottom-left */}
-            <svg className="absolute bottom-0 left-0 w-2/3 h-36 opacity-4" viewBox="0 0 400 90" preserveAspectRatio="none">
-              <path d="M0,90 C100,60 200,30 300,45 C350,52 380,40 400,65 L400,90 Z" fill="rgba(0,0,0,0.08)"/>
+            <svg
+              className="absolute bottom-0 left-0 w-2/3 h-36 opacity-4"
+              viewBox="0 0 400 90"
+              preserveAspectRatio="none"
+            >
+              <path
+                d="M0,90 C100,60 200,30 300,45 C350,52 380,40 400,65 L400,90 Z"
+                fill="rgba(0,0,0,0.08)"
+              />
             </svg>
-            
+
             {/* Small decorative wave in upper area */}
-            <svg className="absolute top-1/3 right-1/4 w-1/2 h-24 opacity-3" viewBox="0 0 300 60" preserveAspectRatio="none">
-              <path d="M0,60 C75,40 150,20 225,30 C250,35 275,25 300,45 L300,60 Z" fill="rgba(0,0,0,0.06)"/>
+            <svg
+              className="absolute top-1/3 right-1/4 w-1/2 h-24 opacity-3"
+              viewBox="0 0 300 60"
+              preserveAspectRatio="none"
+            >
+              <path
+                d="M0,60 C75,40 150,20 225,30 C250,35 275,25 300,45 L300,60 Z"
+                fill="rgba(0,0,0,0.06)"
+              />
             </svg>
           </div>
 
@@ -144,9 +175,13 @@ export default function LoginPage() {
             <div className="mb-8">
               {/* Kemendikbud Logo */}
               <div className="w-32 h-32 bg-white rounded-full flex items-center justify-center mb-8 mx-auto shadow-2xl p-4">
-                <img src={logo} alt="Kemendikbud Logo" className="w-full h-full object-contain" />
+                <img
+                  src={logo}
+                  alt="Kemendikbud Logo"
+                  className="w-full h-full object-contain"
+                />
               </div>
-              
+
               {/* Welcome Text */}
               <h1 className="text-4xl font-bold text-white mb-4">
                 Selamat Datang
@@ -163,9 +198,7 @@ export default function LoginPage() {
               <p className="text-xl text-white/90 mb-1">
                 Direktorat Jenderal Pendidikan
               </p>
-              <p className="text-xl text-white/90">
-                Vokasi
-              </p>
+              <p className="text-xl text-white/90">Vokasi</p>
             </div>
           </div>
         </div>
@@ -175,7 +208,11 @@ export default function LoginPage() {
           <div className="w-full max-w-md">
             <div className="lg:hidden text-center mb-8">
               <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-4 mx-auto shadow-lg p-2">
-                <img src={logo} alt="Kemendikbud Logo" className="w-full h-full object-contain" />
+                <img
+                  src={logo}
+                  alt="Kemendikbud Logo"
+                  className="w-full h-full object-contain"
+                />
               </div>
               <h1 className="text-2xl font-bold text-purple-600 font-sans">
                 Selamat Datang
@@ -191,7 +228,7 @@ export default function LoginPage() {
                 {/* Background shape */}
                 <div className="absolute inset-0 bg-gradient-to-br from-purple-100 to-purple-200 rounded-full transform rotate-12 scale-110 opacity-60"></div>
                 <div className="absolute inset-0 bg-gradient-to-br from-purple-200 to-purple-300 rounded-full transform -rotate-6 scale-105 opacity-40"></div>
-                
+
                 {/* Computer users illustration */}
                 <div className="relative bg-white rounded-full p-8 shadow-lg">
                   <div className="flex items-center justify-center space-x-4">
@@ -200,13 +237,13 @@ export default function LoginPage() {
                       <div className="w-8 h-8 bg-blue-400 rounded-full mb-2"></div>
                       <div className="w-6 h-4 bg-gray-300 rounded-sm"></div>
                     </div>
-                    
+
                     {/* Center person */}
                     <div className="flex flex-col items-center">
                       <div className="w-6 h-6 bg-blue-400 rounded-full mb-1"></div>
                       <div className="w-5 h-3 bg-gray-300 rounded-sm"></div>
                     </div>
-                    
+
                     {/* Right person */}
                     <div className="flex flex-col items-center">
                       <div className="w-8 h-8 bg-blue-400 rounded-full mb-2"></div>
@@ -221,19 +258,79 @@ export default function LoginPage() {
             <div className="text-center mb-6">
               <h1 className="text-3xl font-bold text-gray-800 mb-2 animate-pulse">
                 <span className="inline-block animate-bounce">U</span>
-                <span className="inline-block animate-bounce" style={{animationDelay: '0.1s'}}>j</span>
-                <span className="inline-block animate-bounce" style={{animationDelay: '0.2s'}}>i</span>
+                <span
+                  className="inline-block animate-bounce"
+                  style={{ animationDelay: "0.1s" }}
+                >
+                  j
+                </span>
+                <span
+                  className="inline-block animate-bounce"
+                  style={{ animationDelay: "0.2s" }}
+                >
+                  i
+                </span>
                 <span className="inline-block mx-2"></span>
-                <span className="inline-block animate-bounce" style={{animationDelay: '0.3s'}}>K</span>
-                <span className="inline-block animate-bounce" style={{animationDelay: '0.4s'}}>o</span>
-                <span className="inline-block animate-bounce" style={{animationDelay: '0.5s'}}>m</span>
-                <span className="inline-block animate-bounce" style={{animationDelay: '0.6s'}}>p</span>
-                <span className="inline-block animate-bounce" style={{animationDelay: '0.7s'}}>e</span>
-                <span className="inline-block animate-bounce" style={{animationDelay: '0.8s'}}>t</span>
-                <span className="inline-block animate-bounce" style={{animationDelay: '0.9s'}}>e</span>
-                <span className="inline-block animate-bounce" style={{animationDelay: '1.0s'}}>n</span>
-                <span className="inline-block animate-bounce" style={{animationDelay: '1.1s'}}>s</span>
-                <span className="inline-block animate-bounce" style={{animationDelay: '1.2s'}}>i</span>
+                <span
+                  className="inline-block animate-bounce"
+                  style={{ animationDelay: "0.3s" }}
+                >
+                  K
+                </span>
+                <span
+                  className="inline-block animate-bounce"
+                  style={{ animationDelay: "0.4s" }}
+                >
+                  o
+                </span>
+                <span
+                  className="inline-block animate-bounce"
+                  style={{ animationDelay: "0.5s" }}
+                >
+                  m
+                </span>
+                <span
+                  className="inline-block animate-bounce"
+                  style={{ animationDelay: "0.6s" }}
+                >
+                  p
+                </span>
+                <span
+                  className="inline-block animate-bounce"
+                  style={{ animationDelay: "0.7s" }}
+                >
+                  e
+                </span>
+                <span
+                  className="inline-block animate-bounce"
+                  style={{ animationDelay: "0.8s" }}
+                >
+                  t
+                </span>
+                <span
+                  className="inline-block animate-bounce"
+                  style={{ animationDelay: "0.9s" }}
+                >
+                  e
+                </span>
+                <span
+                  className="inline-block animate-bounce"
+                  style={{ animationDelay: "1.0s" }}
+                >
+                  n
+                </span>
+                <span
+                  className="inline-block animate-bounce"
+                  style={{ animationDelay: "1.1s" }}
+                >
+                  s
+                </span>
+                <span
+                  className="inline-block animate-bounce"
+                  style={{ animationDelay: "1.2s" }}
+                >
+                  i
+                </span>
               </h1>
               <p className="text-gray-600 text-sm">
                 Masukkan Username dan Password anda dibawah ini.
@@ -269,10 +366,12 @@ export default function LoginPage() {
                         className="border-0 border-b-2 border-gray-300 rounded-none bg-transparent px-4 py-3 text-gray-700 placeholder-gray-400 focus:border-purple-500 focus:ring-0 focus:outline-none transition-colors duration-300 caret-gray-700"
                       />
                       {errors.username && (
-                        <p className="text-red-500 text-sm mt-1">{errors.username.message}</p>
+                        <p className="text-red-500 text-sm mt-1">
+                          {errors.username.message}
+                        </p>
                       )}
                     </div>
-                    
+
                     <div className="space-y-2">
                       <div className="relative">
                         <Input
@@ -294,16 +393,24 @@ export default function LoginPage() {
                         </button>
                       </div>
                       {errors.password && (
-                        <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
+                        <p className="text-red-500 text-sm mt-1">
+                          {errors.password.message}
+                        </p>
                       )}
                     </div>
-                    
+
                     {/* Action Links */}
                     <div className="space-y-3 pt-4">
-                      <a href="#" className="block text-sm text-gray-600 hover:text-purple-600 transition-colors duration-300">
+                      <Link
+                        to="/pendaftaran"
+                        className="block text-sm text-gray-600 hover:text-purple-600 transition-colors duration-300"
+                      >
                         Klik disini jika belum memiliki Akun →
-                      </a>
-                      <a href="#" className="block text-sm text-gray-600 hover:text-purple-600 transition-colors duration-300">
+                      </Link>
+                      <a
+                        href="#"
+                        className="block text-sm text-gray-600 hover:text-purple-600 transition-colors duration-300"
+                      >
                         Klik disini jika Lupa Password →
                       </a>
                     </div>
@@ -320,15 +427,17 @@ export default function LoginPage() {
                             Memproses...
                           </div>
                         ) : (
-                          <span className="text-lg font-bold tracking-wide">MASUK</span>
+                          <span className="text-lg font-bold tracking-wide">
+                            MASUK
+                          </span>
                         )}
                       </Button>
-                      
+
                       <Button
                         type="button"
                         variant="outline"
                         className="w-full border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-gray-400 py-3 rounded-lg transition-all duration-300"
-                        onClick={() => window.location.href = '/'}
+                        onClick={() => (window.location.href = "/")}
                       >
                         <div className="flex items-center gap-2">
                           <HomeIcon className="w-4 h-4" />

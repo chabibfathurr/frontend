@@ -1,9 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
-import { CheckCircle, XCircle, HomeIcon, Clock, Mail, Phone } from "lucide-react";
+import {
+  CheckCircle,
+  XCircle,
+  HomeIcon,
+  Clock,
+  Mail,
+  Phone,
+} from "lucide-react";
 import api from "@/lib/api";
 
-type ActivationStatus = 'loading' | 'success' | 'expired' | 'error';
+type ActivationStatus = "loading" | "success" | "expired" | "error";
 
 interface ActivationData {
   nama_lengkap: string;
@@ -14,49 +21,63 @@ interface ActivationData {
 }
 
 export default function ParticipantActivation() {
-  const { uuid } = useParams({ from: '/peserta/$uuid' });
-  const [activationStatus, setActivationStatus] = useState<ActivationStatus>('loading');
-  const [activationData, setActivationData] = useState<ActivationData | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string>('');
+  const { uuid } = useParams({ from: "/peserta/$uuid" });
+  const [activationStatus, setActivationStatus] =
+    useState<ActivationStatus>("loading");
+  const [activationData, setActivationData] = useState<ActivationData | null>(
+    null
+  );
+  const [errorMessage, setErrorMessage] = useState<string>("");
 
   useEffect(() => {
     const activateParticipant = async () => {
       try {
-        setActivationStatus('loading');
-        
+        setActivationStatus("loading");
+
         // Call activation endpoint with UUID
-        const response = await api.post(`/peserta/activate/${uuid}`, {}, {
-          headers: { 'Content-Type': 'application/json' },
-        });
+        const response = await api.post(
+          `/peserta/activate/${uuid}`,
+          {},
+          {
+            headers: { "Content-Type": "application/json" },
+          }
+        );
 
         if (response.data) {
           setActivationData(response.data);
-          
+
           // Check if activation was successful or expired
-          if (response.data.status === 'success' || response.data.status === 'activated') {
-            setActivationStatus('success');
-          } else if (response.data.status === 'expired') {
-            setActivationStatus('expired');
+          if (
+            response.data.status === "success" ||
+            response.data.status === "activated"
+          ) {
+            setActivationStatus("success");
+          } else if (response.data.status === "expired") {
+            setActivationStatus("expired");
           } else {
-            setActivationStatus('error');
-            setErrorMessage(response.data.message || 'Aktivasi gagal');
+            setActivationStatus("error");
+            setErrorMessage(response.data.message || "Aktivasi gagal");
           }
         }
       } catch (error: any) {
-        console.error('Activation error:', error);
-        
+        console.error("Activation error:", error);
+
         // Check if it's an expired error
-        if (error?.response?.status === 410 || 
-            error?.response?.data?.status === 'expired' ||
-            error?.response?.data?.message?.toLowerCase().includes('expired')) {
-          setActivationStatus('expired');
-          setErrorMessage(error?.response?.data?.message || 'Link aktivasi telah kedaluwarsa');
-        } else {
-          setActivationStatus('error');
+        if (
+          error?.response?.status === 410 ||
+          error?.response?.data?.status === "expired" ||
+          error?.response?.data?.message?.toLowerCase().includes("expired")
+        ) {
+          setActivationStatus("expired");
           setErrorMessage(
-            error?.response?.data?.message || 
-            error?.message || 
-            'Terjadi kesalahan saat mengaktifkan akun. Silakan coba lagi.'
+            error?.response?.data?.message || "Link aktivasi telah kedaluwarsa"
+          );
+        } else {
+          setActivationStatus("error");
+          setErrorMessage(
+            error?.response?.data?.message ||
+              error?.message ||
+              "Terjadi kesalahan saat mengaktifkan akun. Silakan coba lagi."
           );
         }
       }
@@ -65,14 +86,14 @@ export default function ParticipantActivation() {
     if (uuid) {
       activateParticipant();
     } else {
-      setActivationStatus('error');
-      setErrorMessage('UUID tidak valid');
+      setActivationStatus("error");
+      setErrorMessage("UUID tidak valid");
     }
   }, [uuid]);
 
   const renderContent = () => {
     switch (activationStatus) {
-      case 'loading':
+      case "loading":
         return (
           <div className="text-center">
             <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary mx-auto mb-4"></div>
@@ -85,7 +106,7 @@ export default function ParticipantActivation() {
           </div>
         );
 
-      case 'success':
+      case "success":
         return (
           <div className="text-center">
             <CheckCircle className="w-20 h-20 text-green-500 mx-auto mb-4" />
@@ -93,7 +114,8 @@ export default function ParticipantActivation() {
               Aktivasi Berhasil!
             </h2>
             <p className="text-gray-600 mb-6">
-              {activationData?.message || 'Akun Anda telah berhasil diaktifkan. Anda sekarang dapat mengakses semua fitur.'}
+              {activationData?.message ||
+                "Akun Anda telah berhasil diaktifkan. Anda sekarang dapat mengakses semua fitur."}
             </p>
 
             {activationData && (
@@ -101,7 +123,7 @@ export default function ParticipantActivation() {
                 <h3 className="text-lg font-semibold mb-4 text-green-800">
                   Detail Akun
                 </h3>
-                
+
                 <div className="space-y-4">
                   <div className="flex items-start gap-3">
                     <CheckCircle className="w-5 h-5 text-green-500 mt-0.5" />
@@ -143,11 +165,17 @@ export default function ParticipantActivation() {
               <ul className="space-y-2 text-sm text-blue-700 text-left">
                 <li className="flex items-start gap-2">
                   <span className="text-blue-500 mt-1">•</span>
-                  <span>Anda dapat login menggunakan email dan password yang telah dibuat</span>
+                  <span>
+                    Anda dapat login menggunakan email dan password yang telah
+                    dibuat
+                  </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-blue-500 mt-1">•</span>
-                  <span>Periksa email Anda untuk informasi login dan panduan selanjutnya</span>
+                  <span>
+                    Periksa email Anda untuk informasi login dan panduan
+                    selanjutnya
+                  </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-blue-500 mt-1">•</span>
@@ -158,7 +186,7 @@ export default function ParticipantActivation() {
           </div>
         );
 
-      case 'expired':
+      case "expired":
         return (
           <div className="text-center">
             <Clock className="w-20 h-20 text-orange-500 mx-auto mb-4" />
@@ -166,7 +194,8 @@ export default function ParticipantActivation() {
               Link Kedaluwarsa
             </h2>
             <p className="text-gray-600 mb-6">
-              {errorMessage || 'Maaf, link aktivasi ini telah kedaluwarsa. Link aktivasi hanya berlaku dalam waktu tertentu.'}
+              {errorMessage ||
+                "Maaf, link aktivasi ini telah kedaluwarsa. Link aktivasi hanya berlaku dalam waktu tertentu."}
             </p>
 
             <div className="bg-orange-50 rounded-lg p-6 mb-8">
@@ -180,7 +209,9 @@ export default function ParticipantActivation() {
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-orange-500 mt-1">•</span>
-                  <span>Periksa email Anda untuk link aktivasi yang lebih baru</span>
+                  <span>
+                    Periksa email Anda untuk link aktivasi yang lebih baru
+                  </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-orange-500 mt-1">•</span>
@@ -191,16 +222,14 @@ export default function ParticipantActivation() {
           </div>
         );
 
-      case 'error':
+      case "error":
         return (
           <div className="text-center">
             <XCircle className="w-20 h-20 text-red-500 mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-red-600 mb-2">
               Aktivasi Gagal
             </h2>
-            <p className="text-gray-600 mb-6">
-              {errorMessage}
-            </p>
+            <p className="text-gray-600 mb-6">{errorMessage}</p>
 
             <div className="bg-red-50 rounded-lg p-6 mb-8">
               <h3 className="text-lg font-semibold mb-3 text-red-800">
@@ -245,7 +274,7 @@ export default function ParticipantActivation() {
     );
 
     // Additional buttons based on status
-    if (activationStatus === 'expired' || activationStatus === 'error') {
+    if (activationStatus === "expired" || activationStatus === "error") {
       buttons.push(
         <Link
           key="register"
@@ -257,7 +286,7 @@ export default function ParticipantActivation() {
       );
     }
 
-    if (activationStatus === 'success') {
+    if (activationStatus === "success") {
       buttons.push(
         <Link
           key="login"
@@ -284,18 +313,20 @@ export default function ParticipantActivation() {
         </div>
       </div>
 
-      <div className="mt-6 px-36 flex justify-start">
-        <div className="bg-gray-50 px-4 py-2 inline-flex items-center gap-3">
-          <Link
-            to="/"
-            className="text-sm font-semibold text-gray-700 hover:underline"
-          >
-            <span className="text-primary font-bold underline">BERANDA</span>
-          </Link>
-          <span className="text-sm font-medium text-gray-400">/</span>
-          <span className="text-sm font-medium text-gray-400">
-            AKTIVASI AKUN
-          </span>
+      <div className="flex justify-start px-72">
+        <div className="mt-0 px-36 flex justify-start">
+          <div className="bg-gray-50 px-4 py-2 inline-flex items-center gap-3">
+            <Link
+              to="/"
+              className="text-sm font-semibold text-gray-700 hover:underline"
+            >
+              <span className="text-primary font-bold underline">BERANDA</span>
+            </Link>
+            <span className="text-sm font-medium text-gray-400">/</span>
+            <span className="text-sm font-medium text-gray-400">
+              AKTIVASI AKUN
+            </span>
+          </div>
         </div>
       </div>
 

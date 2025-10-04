@@ -65,7 +65,7 @@ function HomePage() {
 
         {/* CTA Buttons */}
         <div className="flex flex-col sm:flex-col gap-4 justify-center items-center pt-6">
-          <Link to="/pendaftaran-pkk" className="w-full sm:w-auto">
+          <Link to="/login" className="w-full sm:w-auto">
             <Button
               size="lg"
               className="w-full sm:w-auto bg-primary hover:bg-accent shadow-lg hover:shadow-xl transition-all duration-300 text-base md:text-lg px-8 py-6 rounded-xl font-medium"
