@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, HomeIcon } from "lucide-react";
+import api from "@/lib/api";
 
 const PendaftaranSchema = z.object({
   kewarganegaraan: z.string().min(1, "Pilih kewarganegaraan"),
@@ -25,12 +26,7 @@ type PendaftaranForm = z.infer<typeof PendaftaranSchema>;
 
 export default function Pendaftaran() {
   const [submitted, setSubmitted] = useState(false);
-  const [step, setStep] = useState(
-    "kewarganegaraan" as "kewarganegaraan" | "nik" | "data-lengkap"
-  );
-  const [lblSubmitButton, setLabelSubmitButton] = useState(
-    "lanjut" as "lanjut" | "daftar"
-  );
+  // single step state: kewarganegaraan -> nik -> data-lengkap
 
   const {
     register,
@@ -65,12 +61,16 @@ export default function Pendaftaran() {
 
   const [checkingNik, setCheckingNik] = useState(false);
   const [verifiedNik, setVerifiedNik] = useState(false);
+  const [step, setStep] = useState<"kewarganegaraan" | "nik" | "data-lengkap">(
+    "kewarganegaraan"
+  );
 
   const kewarganegaraan = watch("kewarganegaraan");
 
   useEffect(() => {
-    // reset NIK verification when citizenship changes
+    // reset NIK verification and step when citizenship changes
     setVerifiedNik(false);
+    setStep("kewarganegaraan");
   }, [kewarganegaraan]);
 
   const handleCheckNik = async () => {
@@ -78,12 +78,88 @@ export default function Pendaftaran() {
     const ok = await trigger(["nik", "nama", "tanggalLahir", "jenisKelamin"]);
     if (!ok) return;
     setCheckingNik(true);
-    // simulate server verification of NIK
-    setTimeout(() => {
+
+    try {
+      const payload = {
+        nik: (document.querySelector('input[name="nik"]') as HTMLInputElement)
+          ?.value,
+        nama: (document.querySelector('input[name="nama"]') as HTMLInputElement)
+          ?.value,
+        tanggalLahir: (
+          document.querySelector(
+            'input[name="tanggalLahir"]'
+          ) as HTMLInputElement
+        )?.value,
+        jenisKelamin: (
+          document.querySelector(
+            'select[name="jenisKelamin"]'
+          ) as HTMLSelectElement
+        )?.value,
+      };
+
+      const res = await api.post("/pendaftaran/verify-nik", payload, {
+        headers: { "Content-Type": "application/json" },
+      });
+
+      // expect { verified: boolean, message?: string }
+      if (res?.data?.verified) {
+        setVerifiedNik(true);
+        // smooth transition: small timeout to allow CSS transition
+        setTimeout(() => setStep("data-lengkap"), 150);
+      } else {
+        const msg = res?.data?.message || "NIK tidak terverifikasi";
+        setError("nik", { type: "manual", message: msg });
+      }
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Terjadi kesalahan saat verifikasi NIK";
+      setError("nik", { type: "server", message: String(msg) });
+    } finally {
       setCheckingNik(false);
-      // For now we accept any NIK that passes client validation as verified
-      setVerifiedNik(true);
-    }, 900);
+    }
+  };
+
+  const handleNext = async () => {
+    if (step === "kewarganegaraan") {
+      const ok = await trigger(["kewarganegaraan"]);
+      if (!ok) return;
+      if (kewarganegaraan === "Warga Negara Indonesia (WNI)") {
+        setStep("nik");
+      } else {
+        setStep("data-lengkap");
+      }
+      return;
+    }
+
+    if (step === "nik") {
+      // If already verified, just advance
+      if (verifiedNik) {
+        setStep("data-lengkap");
+        return;
+      }
+      // otherwise trigger verification
+      await handleCheckNik();
+      return;
+    }
+  };
+
+  const handleBack = () => {
+    if (step === "kewarganegaraan") {
+      window.history.back();
+      return;
+    }
+    if (step === "nik") {
+      setStep("kewarganegaraan");
+      return;
+    }
+    if (step === "data-lengkap") {
+      // go back to NIK step for WNI, otherwise to kewarganegaraan
+      if (kewarganegaraan === "Warga Negara Indonesia (WNI)") setStep("nik");
+      else setStep("kewarganegaraan");
+      return;
+    }
   };
 
   return (
@@ -125,207 +201,223 @@ export default function Pendaftaran() {
 
           <form onSubmit={handleSubmit(onSubmit)}>
             <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
-              {/* Kewarganegaraan */}
-              <div>
-                <label className="block font-semibold mb-2">
-                  Kewarganegaraan <span className="text-red-500">*</span>
-                </label>
-                <select
-                  {...register("kewarganegaraan")}
-                  className="w-full border rounded px-4 py-3"
-                >
-                  <option value="">Pilih Kewarganegaraan</option>
-                  <option>Warga Negara Indonesia (WNI)</option>
-                  <option>Warga Negara Asing (WNA)</option>
-                </select>
-                {errors.kewarganegaraan && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {errors.kewarganegaraan.message}
-                  </p>
+              {/* Kewarganegaraan (only show on initial step) */}
+              {step === "kewarganegaraan" && (
+                <div>
+                  <label className="block font-semibold mb-2">
+                    Kewarganegaraan <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    {...register("kewarganegaraan")}
+                    className="w-full border rounded px-4 py-3"
+                  >
+                    <option value="">Pilih Kewarganegaraan</option>
+                    <option>Warga Negara Indonesia (WNI)</option>
+                    <option>Warga Negara Asing (WNA)</option>
+                  </select>
+                  {errors.kewarganegaraan && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {errors.kewarganegaraan.message}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* For WNI: show NIK/name/dob/sex and a Check NIK button (only on nik step) */}
+              {step === "nik" &&
+                kewarganegaraan === "Warga Negara Indonesia (WNI)" && (
+                  <div>
+                    <div>
+                      <label className="block font-semibold mb-2">
+                        Nomor Induk Kependudukan{" "}
+                        <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        {...register("nik")}
+                        placeholder="Nomor Induk Kependudukan"
+                        className="w-full bg-gray-100 rounded px-4 py-3"
+                      />
+                      {errors.nik && (
+                        <p className="text-red-500 text-sm mt-1">
+                          {errors.nik.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold mb-2">
+                        Nama Lengkap (sesuai KTP){" "}
+                        <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        {...register("nama")}
+                        placeholder="Nama Lengkap"
+                        className="w-full bg-gray-100 rounded px-4 py-3"
+                      />
+                      {errors.nama && (
+                        <p className="text-red-500 text-sm mt-1">
+                          {errors.nama.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold mb-2">
+                        Tanggal Lahir (dd-mm-yyyy){" "}
+                        <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        {...register("tanggalLahir")}
+                        placeholder="dd-mm-yyyy"
+                        className="w-full bg-gray-100 rounded px-4 py-3"
+                      />
+                      {errors.tanggalLahir && (
+                        <p className="text-red-500 text-sm mt-1">
+                          {errors.tanggalLahir.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold mb-2">
+                        Jenis Kelamin <span className="text-red-500">*</span>
+                      </label>
+                      <select
+                        {...register("jenisKelamin")}
+                        className="w-full border rounded px-4 py-3 bg-gray-100"
+                      >
+                        <option value="">Pilih Jenis Kelamin</option>
+                        <option value="L">Laki-laki</option>
+                        <option value="P">Perempuan</option>
+                      </select>
+                      {errors.jenisKelamin && (
+                        <p className="text-red-500 text-sm mt-1">
+                          {errors.jenisKelamin.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="col-span-2">
+                      {!verifiedNik && (
+                        <p className="text-sm text-gray-500 mt-2">
+                          Klik "Periksa NIK" untuk memverifikasi data KTP Anda
+                          sebelum melanjutkan.
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 )}
-              </div>
 
-              {/* For WNI: show NIK/name/dob/sex and a Check NIK button */}
-              {kewarganegaraan === "Warga Negara Indonesia (WNI)" && (
-                <>
-                  <div>
-                    <label className="block font-semibold mb-2">
-                      Nomor Induk Kependudukan{" "}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      {...register("nik")}
-                      placeholder="Nomor Induk Kependudukan"
-                      className="w-full bg-gray-100 rounded px-4 py-3"
-                    />
-                    {errors.nik && (
-                      <p className="text-red-500 text-sm mt-1">
-                        {errors.nik.message}
-                      </p>
-                    )}
-                  </div>
+              {/* If WNA show name directly (only on data-lengkap step) */}
+              {step === "data-lengkap" &&
+                kewarganegaraan === "Warga Negara Asing (WNA)" && (
+                  <>
+                    <div>
+                      <label className="block font-semibold mb-2">
+                        Nama Lengkap <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        {...register("nama")}
+                        placeholder="Nama Lengkap"
+                        className="w-full bg-gray-100 rounded px-4 py-3"
+                      />
+                      {errors.nama && (
+                        <p className="text-red-500 text-sm mt-1">
+                          {errors.nama.message}
+                        </p>
+                      )}
+                    </div>
+                  </>
+                )}
+              {step === "data-lengkap" &&
+                (kewarganegaraan === "Warga Negara Asing (WNA)" ||
+                  verifiedNik) && (
+                  <>
+                    <div>
+                      <label className="block font-semibold mb-2">
+                        Alamat Email <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="email"
+                        {...register("email")}
+                        placeholder="Email"
+                        className="w-full bg-gray-100 rounded px-4 py-3"
+                      />
+                      {errors.email && (
+                        <p className="text-red-500 text-sm mt-1">
+                          {errors.email.message}
+                        </p>
+                      )}
+                    </div>
 
-                  <div>
-                    <label className="block font-semibold mb-2">
-                      Nama Lengkap (sesuai KTP){" "}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      {...register("nama")}
-                      placeholder="Nama Lengkap"
-                      className="w-full bg-gray-100 rounded px-4 py-3"
-                    />
-                    {errors.nama && (
-                      <p className="text-red-500 text-sm mt-1">
-                        {errors.nama.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold mb-2">
-                      Jenis Kelamin <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      {...register("jenisKelamin")}
-                      className="w-full border rounded px-4 py-3 bg-gray-100"
-                    >
-                      <option value="">Pilih Jenis Kelamin</option>
-                      <option value="L">Laki-laki</option>
-                      <option value="P">Perempuan</option>
-                    </select>
-                    {errors.jenisKelamin && (
-                      <p className="text-red-500 text-sm mt-1">
-                        {errors.jenisKelamin.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold mb-2">
-                      Tanggal Lahir (dd-mm-yyyy){" "}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      {...register("tanggalLahir")}
-                      placeholder="dd-mm-yyyy"
-                      className="w-full bg-gray-100 rounded px-4 py-3"
-                    />
-                    {errors.tanggalLahir && (
-                      <p className="text-red-500 text-sm mt-1">
-                        {errors.tanggalLahir.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="col-span-2">
-                    <button
-                      type="button"
-                      onClick={handleCheckNik}
-                      disabled={checkingNik || verifiedNik}
-                      className="bg-blue-600 text-white px-4 py-2 rounded shadow hover:brightness-90 transition-all"
-                    >
-                      {checkingNik
-                        ? "Mengecek NIK..."
-                        : verifiedNik
-                          ? "NIK Terverifikasi ✓"
-                          : "Periksa NIK"}
-                    </button>
-                    {!verifiedNik && (
-                      <p className="text-sm text-gray-500 mt-2">
-                        Klik "Periksa NIK" untuk memverifikasi data KTP Anda
-                        sebelum melanjutkan.
-                      </p>
-                    )}
-                  </div>
-                </>
-              )}
-
-              {/* If WNA show name directly (or other fields), and both WNA and verified WNI show HP/Email */}
-              {kewarganegaraan === "Warga Negara Asing (WNA)" && (
-                <>
-                  <div>
-                    <label className="block font-semibold mb-2">
-                      Nama Lengkap <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      {...register("nama")}
-                      placeholder="Nama Lengkap"
-                      className="w-full bg-gray-100 rounded px-4 py-3"
-                    />
-                    {errors.nama && (
-                      <p className="text-red-500 text-sm mt-1">
-                        {errors.nama.message}
-                      </p>
-                    )}
-                  </div>
-                </>
-              )}
-
-              {(kewarganegaraan === "Warga Negara Asing (WNA)" ||
-                verifiedNik) && (
-                <>
-                  <div>
-                    <label className="block font-semibold mb-2">
-                      Alamat Email <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      {...register("email")}
-                      placeholder="Email"
-                      className="w-full bg-gray-100 rounded px-4 py-3"
-                    />
-                    {errors.email && (
-                      <p className="text-red-500 text-sm mt-1">
-                        {errors.email.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold mb-2">
-                      Nomor HP (Whatsapp){" "}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      {...register("hp")}
-                      placeholder="Nomor HP"
-                      className="w-full bg-gray-100 rounded px-4 py-3"
-                    />
-                    {errors.hp && (
-                      <p className="text-red-500 text-sm mt-1">
-                        {errors.hp.message}
-                      </p>
-                    )}
-                  </div>
-                </>
-              )}
+                    <div>
+                      <label className="block font-semibold mb-2">
+                        Nomor HP (Whatsapp){" "}
+                        <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        {...register("hp")}
+                        placeholder="Nomor HP"
+                        className="w-full bg-gray-100 rounded px-4 py-3"
+                      />
+                      {errors.hp && (
+                        <p className="text-red-500 text-sm mt-1">
+                          {errors.hp.message}
+                        </p>
+                      )}
+                    </div>
+                  </>
+                )}
             </div>
 
             <div className="flex items-center justify-between mt-8 gap-4">
               <button
                 type="button"
-                onClick={() => window.history.back()}
+                onClick={() => handleBack()}
                 className="bg-red-500 text-white px-6 py-3 rounded shadow"
               >
                 ← Kembali
               </button>
 
               <button
-                type="submit"
-                disabled={isSubmitting}
-                className="flex-1 capitalize bg-primary text-primary-foreground font-semibold px-6 py-3 rounded shadow hover:brightness-90 transition-all"
+                type="button"
+                onClick={async () => {
+                  // if we're on final step, submit form
+                  if (step === "data-lengkap") {
+                    // trigger full validation and submit
+                    const ok = await trigger();
+                    if (ok) handleSubmit(onSubmit)();
+                    return;
+                  }
+                  // otherwise advance step
+                  await handleNext();
+                }}
+                disabled={isSubmitting || checkingNik}
+                className="flex-1 capitalize bg-primary text-primary-foreground font-semibold px-6 py-3 rounded shadow hover:brightness-90 transition-all flex items-center justify-center gap-2"
               >
-                {isSubmitting
-                  ? "Mengirim..."
-                  : submitted
-                    ? "Terkirim ✓"
-                    : `${lblSubmitButton} ${step === "data-lengkap" ? "✓" : "←"}`}
+                {isSubmitting ? (
+                  "Mengirim..."
+                ) : submitted ? (
+                  "Terkirim ✓"
+                ) : step === "nik" ? (
+                  checkingNik ? (
+                    "Mengecek NIK..."
+                  ) : (
+                    "Periksa NIK"
+                  )
+                ) : step !== "data-lengkap" ? (
+                  <>
+                    Lanjut
+                    <span className="inline-block transform rotate-180">←</span>
+                  </>
+                ) : (
+                  "Daftar ✓"
+                )}
               </button>
             </div>
           </form>
