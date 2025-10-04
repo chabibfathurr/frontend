@@ -30,6 +30,7 @@ function RootComponent() {
     <div className="min-h-screen bg-gray-50">
       <div className="min-h-screen flex flex-col">
         {/* <SideBar /> */}
+        <Header />
         <main className="flex-1 flex-col space-y-3 bg-transparent px-4 sm:px-6 lg:px-8">
           {/* <Header /> */}
           <Outlet />
