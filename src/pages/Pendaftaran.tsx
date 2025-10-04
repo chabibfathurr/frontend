@@ -7,6 +7,25 @@ import { ChevronRight, HomeIcon } from "lucide-react";
 import api from "@/lib/api";
 import { Modal, Button } from "antd";
 
+// API Response Status Constants
+const API_STATUS = {
+  SUCCESS: "0000",
+  ERROR: "0001",
+  EXPIRED: "0002",
+  INVALID: "0003",
+} as const;
+
+// API Response Messages
+const API_MESSAGES = {
+  REGISTRATION_SUCCESS: "Pendaftaran berhasil",
+  REGISTRATION_FAILED: "Pendaftaran gagal",
+  UNAUTHORIZED: "Unauthorized",
+  GENERAL_ERROR: "Terjadi kesalahan saat mendaftar. Silakan coba lagi.",
+  NIK_VERIFICATION_SUCCESS: "Data berhasil diverifikasi",
+  NIK_VERIFICATION_FAILED: "NIK tidak terverifikasi",
+  NIK_VERIFICATION_ERROR: "Terjadi kesalahan saat verifikasi NIK",
+} as const;
+
 const PendaftaranSchema = z.object({
   kewarganegaraan: z.string().min(1, "Pilih kewarganegaraan"),
   nik: z
@@ -84,8 +103,8 @@ export default function Pendaftaran() {
         headers: { 'Content-Type': 'application/json' },
       });
 
-      // If successful, redirect to success page
-      if (response.data) {
+      // Check if registration was successful based on status code
+      if (response.data && response.data.status === API_STATUS.SUCCESS) {
         // Store registration data for success page
         localStorage.setItem('registrationData', JSON.stringify({
           nama_lengkap: data.nama_lengkap,
@@ -100,15 +119,22 @@ export default function Pendaftaran() {
         
         // Redirect to success page
         window.location.href = '/pendaftaran/success';
+      } else {
+        // Handle failed registration
+        const errorMessage = response.data?.msg || API_MESSAGES.REGISTRATION_FAILED;
+        setModalError(true);
+        setModalData(errorMessage);
+        setShowModal(true);
+        setSubmitted(false);
       }
     } catch (error: any) {
       console.error('Registration error:', error);
       
       // Show error modal
-      const errorMessage = error?.response?.data?.message || 
-                          error?.response?.data?.msg || 
+      const errorMessage = error?.response?.data?.msg || 
+                          error?.response?.data?.message || 
                           error?.message || 
-                          'Terjadi kesalahan saat mendaftar. Silakan coba lagi.';
+                          API_MESSAGES.GENERAL_ERROR;
       
       setModalError(true);
       setModalData(errorMessage);
@@ -165,14 +191,14 @@ export default function Pendaftaran() {
 
       // Response contract per spec: { status: '0000'|'0001', msg, data }
       const body = res?.data;
-      if (body?.status === "0000") {
+      if (body?.status === API_STATUS.SUCCESS) {
         // success — show modal with body.data details
         setVerifiedNik(true);
         setModalError(false);
-        setModalData(body.data || "Data berhasil diverifikasi");
+        setModalData(body.data || API_MESSAGES.NIK_VERIFICATION_SUCCESS);
         setShowModal(true);
       } else {
-        const msg = body?.msg || "NIK tidak terverifikasi";
+        const msg = body?.msg || API_MESSAGES.NIK_VERIFICATION_FAILED;
         // show error in modal instead of inline form error
         setModalError(true);
         setModalData(msg);
@@ -182,7 +208,7 @@ export default function Pendaftaran() {
       const msg =
         err?.response?.data?.msg ||
         err?.message ||
-        "Terjadi kesalahan saat verifikasi NIK";
+        API_MESSAGES.NIK_VERIFICATION_ERROR;
       setModalError(true);
       setModalData(String(msg));
       setShowModal(true);

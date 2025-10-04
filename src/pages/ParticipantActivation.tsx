@@ -12,12 +12,33 @@ import api from "@/lib/api";
 
 type ActivationStatus = "loading" | "success" | "expired" | "error";
 
+// API Response Status Constants
+const API_STATUS = {
+  SUCCESS: "0000",
+  ERROR: "0001",
+  EXPIRED: "0002",
+  INVALID: "0003",
+} as const;
+
+// API Response Messages
+const API_MESSAGES = {
+  SUCCESS: "Success",
+  USER_ACTIVATED: "User activated successfully",
+  ACTIVATION_FAILED: "Aktivasi gagal",
+  LINK_EXPIRED: "Link aktivasi telah kedaluwarsa",
+  INVALID_UUID: "UUID tidak valid",
+  GENERAL_ERROR: "Terjadi kesalahan saat mengaktifkan akun. Silakan coba lagi.",
+} as const;
+
 interface ActivationData {
-  nama_lengkap: string;
-  email: string;
-  no_hp: string;
   status: string;
-  message: string;
+  msg: string;
+  data: string;
+  // Legacy fields for backward compatibility
+  nama_lengkap?: string;
+  email?: string;
+  no_hp?: string;
+  message?: string;
 }
 
 export default function ParticipantActivation() {
@@ -47,11 +68,11 @@ export default function ParticipantActivation() {
           setActivationData(response.data);
 
           // Check if activation was successful based on the new endpoint response
-          if (response.data.status === "0000") {
+          if (response.data.status === API_STATUS.SUCCESS) {
             setActivationStatus("success");
           } else {
             setActivationStatus("error");
-            setErrorMessage(response.data.msg || "Aktivasi gagal");
+            setErrorMessage(response.data.msg || API_MESSAGES.ACTIVATION_FAILED);
           }
         }
       } catch (error: any) {
@@ -60,13 +81,14 @@ export default function ParticipantActivation() {
         // Check if it's an expired error or other error types
         if (
           error?.response?.status === 410 ||
+          error?.response?.data?.status === API_STATUS.EXPIRED ||
           error?.response?.data?.status === "expired" ||
           error?.response?.data?.msg?.toLowerCase().includes("expired") ||
           error?.response?.data?.msg?.toLowerCase().includes("kedaluwarsa")
         ) {
           setActivationStatus("expired");
           setErrorMessage(
-            error?.response?.data?.msg || "Link aktivasi telah kedaluwarsa"
+            error?.response?.data?.msg || API_MESSAGES.LINK_EXPIRED
           );
         } else {
           setActivationStatus("error");
@@ -74,7 +96,7 @@ export default function ParticipantActivation() {
             error?.response?.data?.msg ||
               error?.response?.data?.message ||
               error?.message ||
-              "Terjadi kesalahan saat mengaktifkan akun. Silakan coba lagi."
+              API_MESSAGES.GENERAL_ERROR
           );
         }
       }
@@ -84,7 +106,7 @@ export default function ParticipantActivation() {
       activateParticipant();
     } else {
       setActivationStatus("error");
-      setErrorMessage("UUID tidak valid");
+      setErrorMessage(API_MESSAGES.INVALID_UUID);
     }
   }, [uuid]);
 
@@ -111,9 +133,7 @@ export default function ParticipantActivation() {
               Aktivasi Berhasil!
             </h2>
             <p className="text-gray-600 mb-6">
-              {
-                "Akun Anda telah berhasil diaktifkan. Anda sekarang dapat mengakses semua fitur."
-              }
+              {activationData?.data || activationData?.msg || API_MESSAGES.USER_ACTIVATED}
             </p>
 
             
