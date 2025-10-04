@@ -5,6 +5,7 @@ import * as z from "zod";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, HomeIcon } from "lucide-react";
 import api from "@/lib/api";
+import { Modal, Button } from "antd";
 
 const PendaftaranSchema = z.object({
   kewarganegaraan: z.string().min(1, "Pilih kewarganegaraan"),
@@ -38,6 +39,7 @@ export default function Pendaftaran() {
   const [submitted, setSubmitted] = useState(false);
   // single step state: kewarganegaraan -> nik -> data-lengkap
 
+  
   const {
     register,
     handleSubmit,
@@ -74,6 +76,11 @@ export default function Pendaftaran() {
   const [step, setStep] = useState<"kewarganegaraan" | "nik" | "data-lengkap">(
     "kewarganegaraan"
   );
+  // modal state to display successful verification details
+  const [showModal, setShowModal] = useState(false);
+  const [modalData, setModalData] = useState<Record<string, any> | string | null>(null);
+  const [modalError, setModalError] = useState(false);
+  
 
   const kewarganegaraan = watch("kewarganegaraan");
 
@@ -112,24 +119,25 @@ export default function Pendaftaran() {
       if (body?.status === "0000") {
         // success — show modal with body.data details
         setVerifiedNik(true);
-        setModalData(body.data || {});
+        setModalError(false);
+        setModalData(body.data || "Data berhasil diverifikasi");
         setShowModal(true);
-        setTimeout(() => setStep("data-lengkap"), 150);
       } else {
         const msg = body?.msg || "NIK tidak terverifikasi";
-        setError("nik", { type: "manual", message: msg });
+        // show error in modal instead of inline form error
+        setModalError(true);
+        setModalData(msg);
+        setShowModal(true);
       }
     } catch (err: any) {
       const msg = err?.response?.data?.msg || err?.message || "Terjadi kesalahan saat verifikasi NIK";
-      setError("nik", { type: "server", message: String(msg) });
+      setModalError(true);
+      setModalData(String(msg));
+      setShowModal(true);
     } finally {
       setCheckingNik(false);
     }
   };
-
-  // modal state to display successful verification details
-  const [showModal, setShowModal] = useState(false);
-  const [modalData, setModalData] = useState<Record<string, any> | null>(null);
 
   const closeModal = () => setShowModal(false);
 
@@ -256,7 +264,7 @@ export default function Pendaftaran() {
               {/* For WNI: show NIK/name/dob/sex and a Check NIK button (only on nik step) */}
               {step === "nik" &&
                 kewarganegaraan === "Warga Negara Indonesia (WNI)" && (
-                  <div>
+                  <div className="flex flex-col gap-4">
                     <div>
                       <label className="block font-semibold mb-2">
                         Nomor Induk Kependudukan{" "}
@@ -472,28 +480,43 @@ export default function Pendaftaran() {
           </form>
         </div>
       </div>
-      {/* Verification result modal */}
-      {showModal && modalData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div className="absolute inset-0 bg-black/50" onClick={closeModal}></div>
-          <div className="relative bg-white rounded-lg shadow-lg max-w-lg w-full p-6">
-            <h3 className="text-lg font-bold mb-3">Hasil Verifikasi NIK</h3>
-            <p className="text-sm text-gray-600 mb-4">{modalData?.message || "Berikut hasil perbandingan data:"}</p>
-            <div className="grid grid-cols-1 gap-2 max-h-64 overflow-auto mb-4">
-              {Object.entries(modalData).map(([key, val]) => (
-                <div key={key} className="flex justify-between border-b py-2">
-                  <span className="text-sm text-gray-700 capitalize">{key.replace(/_/g, " ")}</span>
-                  <span className="text-sm font-medium text-gray-900">{val ?? "-"}</span>
-                </div>
-              ))}
-            </div>
-            <div className="flex justify-end gap-2">
-              <button className="px-4 py-2 rounded bg-gray-200" onClick={closeModal}>Tutup</button>
-              <button className="px-4 py-2 rounded bg-primary text-white" onClick={() => { closeModal(); setStep("data-lengkap"); }}>Lanjutkan</button>
-            </div>
-          </div>
+      {/* Verification result modal (Ant Design) */}
+      <Modal
+        title={modalError ? "Verifikasi Gagal" : "Hasil Verifikasi NIK"}
+        open={showModal}
+        onCancel={closeModal}
+        footer={[
+          <Button
+            key="ok"
+            type={modalError ? "default" : "primary"}
+            onClick={() => {
+              setShowModal(false);
+              if (!modalError) setStep("data-lengkap");
+            }}
+          >
+            {modalError ? "Tutup" : "Lanjutkan"}
+          </Button>,
+        ]}
+      >
+        <div className="mb-4">
+          {typeof modalData === "string" ? (
+            <p className={`text-sm ${modalError ? "text-red-600" : "text-gray-600"}`}>{modalData}</p>
+          ) : (
+            <>
+              <p className="text-sm text-gray-600 mb-4">{(modalData as any)?.message || "Berikut hasil perbandingan data:"}</p>
+              <div className="grid grid-cols-1 gap-2 max-h-64 overflow-auto">
+                {modalData &&
+                  Object.entries(modalData as Record<string, any>).map(([key, val]) => (
+                    <div key={key} className="flex justify-between border-b py-2">
+                      <span className="text-sm text-gray-700 capitalize">{key.replace(/_/g, " ")}</span>
+                      <span className="text-sm font-medium text-gray-900">{String(val ?? "-")}</span>
+                    </div>
+                  ))}
+              </div>
+            </>
+          )}
         </div>
-      )}
+      </Modal>
     </div>
   );
 }
