@@ -194,8 +194,13 @@ export default function Pendaftaran() {
     }
     if (step === "data-lengkap") {
       // go back to NIK step for WNI, otherwise to kewarganegaraan
-      if (kewarganegaraan === "Warga Negara Indonesia (WNI)") setStep("nik");
-      else setStep("kewarganegaraan");
+      if (kewarganegaraan === "Warga Negara Indonesia (WNI)") {
+        // require re-verification when user returns to the NIK step
+        setVerifiedNik(false);
+        setStep("nik");
+      } else {
+        setStep("kewarganegaraan");
+      }
       return;
     }
   };
