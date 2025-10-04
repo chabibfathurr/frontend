@@ -10,7 +10,7 @@ export const Footer: FC<{}> = () => {
       <div>
         <footer className="mt-auto">
           {/* Indonesian Landmarks Border */}
-          <div className="w-full bg-white border-b-2 border-gray-300">
+          <div className="w-full bg-gray-50 border-b-2 border-gray-300">
             <div
               className="h-56 bg-repeat-x bg-center"
               style={{

@@ -1,38 +1,70 @@
-import React from "react";
-import { LogIn, UserPlus } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { LogIn, UserPlus, ArrowUpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 import logo from "@/assets/header-logo.png";
 
-const Header = () => {
+const Header: React.FC = () => {
+  const [isSticky, setIsSticky] = useState(false);
+  const [showGoTop, setShowGoTop] = useState(false);
+
+  useEffect(() => {
+    let ticking = false;
+
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const y = window.scrollY || window.pageYOffset;
+          setIsSticky(y > 50);
+          setShowGoTop(y > 300);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <header className="bg-white shadow-sm border-b border-gray-200">
-      <div className="w-full mx-auto px-36 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <img src={logo} alt="Sikompeten" className="h-12" />
-          {/* <div>
-            <div className="text-lg font-bold text-primary">SIKOMPETEN</div>
-            <div className="text-sm text-muted-foreground">Sistem Informasi Uji Kompetensi</div>
-          </div> */}
-        </div>
+    <>
+      <header className={`bg-white shadow-sm border-b border-gray-200 ${isSticky ? "fixed top-0 left-0 right-0 z-50" : "relative"}`}>
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <img src={logo} alt="Sikompeten" className="h-12" />
+          </div>
 
-        <div className="flex items-center gap-3">
-          <Link to="/login">
-            <Button variant="outline" size="sm" className="flex items-center gap-2">
-              <LogIn className="w-4 h-4" />
-              Masuk
-            </Button>
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link to="/login">
+              <Button variant="outline" size="sm" className="flex items-center gap-2">
+                <LogIn className="w-4 h-4" />
+                Masuk
+              </Button>
+            </Link>
 
-          <Link to="/pendaftaran">
-            <Button size="sm" className="flex items-center gap-2">
-              <UserPlus className="w-4 h-4" />
-              Daftar
-            </Button>
-          </Link>
+            <Link to="/pendaftaran">
+              <Button size="sm" className="flex items-center gap-2">
+                <UserPlus className="w-4 h-4" />
+                Daftar
+              </Button>
+            </Link>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* Spacer to prevent content jump when header becomes fixed */}
+      {isSticky && <div style={{ height: 68 }} />}
+
+      {/* Go to top button */}
+      <button
+        aria-label="Go to top"
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        className={`fixed right-6 bottom-6 z-50 p-2 shadow-lg bg-white border transition-opacity duration-200 ${showGoTop ? "opacity-100 scale-100" : "opacity-0 scale-75 pointer-events-none"}`}
+      >
+        <ArrowUpCircle className="w-8 h-8 text-primary" />
+      </button>
+    </>
   );
 };
 
