@@ -3,6 +3,9 @@
 import type React from "react";
 
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -14,20 +17,59 @@ import {
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Leaf, Recycle, TreePine, Shield, LockIcon } from "lucide-react";
+import { Leaf, Recycle, TreePine, Shield, LockIcon, HomeIcon, Eye, EyeOff } from "lucide-react";
 import logo from "@/assets/logo.png";
 import Meta from "@/components/Meta";
 import { useAuth } from "@/context/AuthContext";
 import { useLocalStorage } from "@/context/UseLocalStorage";
 import { SuccessMessage } from "@/components/SuccessMessage";
 
+// Zod schema for login form validation
+const loginSchema = z.object({
+  username: z.string().min(1, "Username harus diisi"),
+  password: z.string().min(1, "Password harus diisi"),
+});
+
+type LoginForm = z.infer<typeof loginSchema>;
+
 export default function LoginPage() {
   const [step, setStep] = useState<"phone" | "otp" | "password">("phone");
   const [role, setRole] = useState("" as string);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [otp, setOtp] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  // React Hook Form setup
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    watch,
+  } = useForm<LoginForm>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      username: "",
+      password: "",
+    },
+  });
+
+  const watchedPassword = watch("password");
+
+  const onSubmit = async (data: LoginForm) => {
+    setIsLoading(true);
+    try {
+      console.log("Login data:", data);
+      // Add your login logic here
+      // await loginAPI(data.username, data.password);
+    } catch (error: any) {
+      console.error("Login failed:", error);
+      alert(error.response?.data?.message ?? "Login gagal. Silakan coba lagi.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleSendOTP = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,54 +119,137 @@ export default function LoginPage() {
     <>
       <Meta />
       <div className="min-h-screen flex">
-        <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary/10 via-secondary/5 to-primary/20 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary/10" />
-
-          <div className="absolute top-20 left-20 text-primary/20">
-            <Leaf size={120} />
-          </div>
-          <div className="absolute top-40 right-32 text-secondary/20">
-            <Recycle size={80} />
-          </div>
-          <div className="absolute bottom-32 left-32 text-primary/20">
-            <TreePine size={100} />
+        {/* Left Side - Welcome Section */}
+        <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-purple-900 via-purple-800 to-purple-700 relative overflow-hidden">
+          {/* Wave Pattern Background */}
+          <div className="absolute inset-0">
+            {/* Organic flowing wave from bottom-right */}
+            <svg className="absolute bottom-0 right-0 w-3/4 h-48 opacity-5" viewBox="0 0 600 120" preserveAspectRatio="none">
+              <path d="M0,120 C150,80 300,40 450,60 C500,70 550,50 600,80 L600,120 Z" fill="rgba(0,0,0,0.12)"/>
+            </svg>
+            
+            {/* Curved wave accent from bottom-left */}
+            <svg className="absolute bottom-0 left-0 w-2/3 h-36 opacity-4" viewBox="0 0 400 90" preserveAspectRatio="none">
+              <path d="M0,90 C100,60 200,30 300,45 C350,52 380,40 400,65 L400,90 Z" fill="rgba(0,0,0,0.08)"/>
+            </svg>
+            
+            {/* Small decorative wave in upper area */}
+            <svg className="absolute top-1/3 right-1/4 w-1/2 h-24 opacity-3" viewBox="0 0 300 60" preserveAspectRatio="none">
+              <path d="M0,60 C75,40 150,20 225,30 C250,35 275,25 300,45 L300,60 Z" fill="rgba(0,0,0,0.06)"/>
+            </svg>
           </div>
 
           {/* Main Content */}
           <div className="relative z-10 flex flex-col justify-center items-center w-full p-12 text-center">
             <div className="mb-8">
-              <div className="w-32 h-32 bg-secondary rounded-full flex items-center justify-center px-4 mb-6 mx-auto shadow-2xl">
-                {/* <Recycle size={64} className="text-primary-foreground" /> */}
-                <img src={logo} alt="Bank Sampah Digital" />
+              {/* Kemendikbud Logo */}
+              <div className="w-32 h-32 bg-white rounded-full flex items-center justify-center mb-8 mx-auto shadow-2xl p-4">
+                <img src={logo} alt="Kemendikbud Logo" className="w-full h-full object-contain" />
               </div>
-              <h1 className="text-4xl font-bold text-primary mb-4 font-sans">
-                {import.meta.env.VITE_PAGE_DESCRIPTION}
+              
+              {/* Welcome Text */}
+              <h1 className="text-4xl font-bold text-white mb-4">
+                Selamat Datang
               </h1>
+              <p className="text-xl text-white/90 mb-1">
+                Di Laman Program Penyelenggaraan Uji Kompetensi
+              </p>
+              <p className="text-xl text-white/90 mb-1">
+                Oleh Lembaga Sertifikasi Kompetensi
+              </p>
+              <p className="text-xl text-white/90 mb-1">
+                Binaan Direktorat Kursus dan Pelatihan
+              </p>
+              <p className="text-xl text-white/90 mb-1">
+                Direktorat Jenderal Pendidikan
+              </p>
+              <p className="text-xl text-white/90">
+                Vokasi
+              </p>
             </div>
           </div>
         </div>
 
+        {/* Right Side - Login Form */}
         <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-background">
           <div className="w-full max-w-md">
             <div className="lg:hidden text-center mb-8">
-              <div className="w-20 h-20 bg-primary rounded-full flex items-center justify-center mb-4 mx-auto">
-                <Recycle size={32} className="text-primary-foreground" />
+              <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-4 mx-auto shadow-lg p-2">
+                <img src={logo} alt="Kemendikbud Logo" className="w-full h-full object-contain" />
               </div>
-              <h1 className="text-2xl font-bold text-primary font-sans">
-                {import.meta.env.VITE_PAGE_DESCRIPTION}
+              <h1 className="text-2xl font-bold text-purple-600 font-sans">
+                Selamat Datang
               </h1>
+              <p className="text-sm text-gray-600 mt-2">
+                Program Penyelenggaraan Uji Kompetensi
+              </p>
             </div>
 
-            <Card className="border-border shadow-lg py-6">
-              <CardHeader className="text-center">
-                <CardTitle className="text-2xl font-bold text-foreground mb-4">
+            {/* Illustration Section */}
+            <div className="text-center mb-8">
+              <div className="relative inline-block">
+                {/* Background shape */}
+                <div className="absolute inset-0 bg-gradient-to-br from-purple-100 to-purple-200 rounded-full transform rotate-12 scale-110 opacity-60"></div>
+                <div className="absolute inset-0 bg-gradient-to-br from-purple-200 to-purple-300 rounded-full transform -rotate-6 scale-105 opacity-40"></div>
+                
+                {/* Computer users illustration */}
+                <div className="relative bg-white rounded-full p-8 shadow-lg">
+                  <div className="flex items-center justify-center space-x-4">
+                    {/* Left person */}
+                    <div className="flex flex-col items-center">
+                      <div className="w-8 h-8 bg-blue-400 rounded-full mb-2"></div>
+                      <div className="w-6 h-4 bg-gray-300 rounded-sm"></div>
+                    </div>
+                    
+                    {/* Center person */}
+                    <div className="flex flex-col items-center">
+                      <div className="w-6 h-6 bg-blue-400 rounded-full mb-1"></div>
+                      <div className="w-5 h-3 bg-gray-300 rounded-sm"></div>
+                    </div>
+                    
+                    {/* Right person */}
+                    <div className="flex flex-col items-center">
+                      <div className="w-8 h-8 bg-blue-400 rounded-full mb-2"></div>
+                      <div className="w-6 h-4 bg-gray-300 rounded-sm"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Title with Animation */}
+            <div className="text-center mb-6">
+              <h1 className="text-3xl font-bold text-gray-800 mb-2 animate-pulse">
+                <span className="inline-block animate-bounce">U</span>
+                <span className="inline-block animate-bounce" style={{animationDelay: '0.1s'}}>j</span>
+                <span className="inline-block animate-bounce" style={{animationDelay: '0.2s'}}>i</span>
+                <span className="inline-block mx-2"></span>
+                <span className="inline-block animate-bounce" style={{animationDelay: '0.3s'}}>K</span>
+                <span className="inline-block animate-bounce" style={{animationDelay: '0.4s'}}>o</span>
+                <span className="inline-block animate-bounce" style={{animationDelay: '0.5s'}}>m</span>
+                <span className="inline-block animate-bounce" style={{animationDelay: '0.6s'}}>p</span>
+                <span className="inline-block animate-bounce" style={{animationDelay: '0.7s'}}>e</span>
+                <span className="inline-block animate-bounce" style={{animationDelay: '0.8s'}}>t</span>
+                <span className="inline-block animate-bounce" style={{animationDelay: '0.9s'}}>e</span>
+                <span className="inline-block animate-bounce" style={{animationDelay: '1.0s'}}>n</span>
+                <span className="inline-block animate-bounce" style={{animationDelay: '1.1s'}}>s</span>
+                <span className="inline-block animate-bounce" style={{animationDelay: '1.2s'}}>i</span>
+              </h1>
+              <p className="text-gray-600 text-sm">
+                Masukkan Username dan Password anda dibawah ini.
+              </p>
+            </div>
+
+            <Card className="border-0 shadow-none bg-transparent">
+              <CardHeader className="text-center p-0 mb-6">
+                <CardTitle className="text-2xl font-bold text-foreground mb-4 hidden">
                   {step === "phone"
                     ? "Masuk ke Sistem"
                     : step == "otp"
                       ? "Verifikasi OTP"
                       : "Password"}
                 </CardTitle>
-                <CardDescription className="">
+                <CardDescription className="hidden">
                   {step === "phone"
                     ? "Masukkan nomor WhatsApp / Username untuk melanjutkan"
                     : step == "otp"
@@ -133,41 +258,84 @@ export default function LoginPage() {
                 </CardDescription>
               </CardHeader>
 
-              <CardContent className="space-y-6">
+              <CardContent className="space-y-6 p-0">
                 {step === "phone" ? (
-                  <form onSubmit={handleSendOTP} className="space-y-4">
+                  <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                     <div className="space-y-2">
-                      <Label htmlFor="phone" className="">
-                        Nomor WhatsApp / Username
-                      </Label>
                       <Input
-                        id="phone"
+                        {...register("username")}
                         type="text"
-                        placeholder="08xxxxxxxxxx / abc"
-                        value={phoneNumber}
-                        onChange={(e) => setPhoneNumber(e.target.value)}
-                        className=""
-                        required
+                        placeholder="Masukan Username Anda disini."
+                        className="border-0 border-b-2 border-gray-300 rounded-none bg-transparent px-4 py-3 text-gray-700 placeholder-gray-400 focus:border-purple-500 focus:ring-0 focus:outline-none transition-colors duration-300 caret-gray-700"
                       />
+                      {errors.username && (
+                        <p className="text-red-500 text-sm mt-1">{errors.username.message}</p>
+                      )}
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <div className="relative">
+                        <Input
+                          {...register("password")}
+                          type={showPassword ? "text" : "password"}
+                          placeholder="Masukan Password Anda disini..."
+                          className="border-0 border-b-2 border-gray-300 rounded-none bg-transparent px-4 py-3 pr-12 text-gray-700 placeholder-gray-400 focus:border-purple-500 focus:ring-0 focus:outline-none transition-colors duration-300 caret-gray-700"
+                        />
+                        <button
+                          type="button"
+                          className="absolute right-0 top-1/2 transform -translate-y-1/2 p-2 text-gray-400 hover:text-gray-600 transition-colors duration-300"
+                          onClick={() => setShowPassword(!showPassword)}
+                        >
+                          {showPassword ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
+                        </button>
+                      </div>
+                      {errors.password && (
+                        <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
+                      )}
+                    </div>
+                    
+                    {/* Action Links */}
+                    <div className="space-y-3 pt-4">
+                      <a href="#" className="block text-sm text-gray-600 hover:text-purple-600 transition-colors duration-300">
+                        Klik disini jika belum memiliki Akun →
+                      </a>
+                      <a href="#" className="block text-sm text-gray-600 hover:text-purple-600 transition-colors duration-300">
+                        Klik disini jika Lupa Password →
+                      </a>
                     </div>
 
-                    <Button
-                      type="submit"
-                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
-                      disabled={isLoading}
-                    >
-                      {isLoading ? (
+                    <div className="space-y-3">
+                      <Button
+                        type="submit"
+                        className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 rounded-lg shadow-lg transform hover:scale-105 transition-all duration-300"
+                        disabled={isSubmitting || isLoading}
+                      >
+                        {isSubmitting || isLoading ? (
+                          <div className="flex items-center gap-2">
+                            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                            Memproses...
+                          </div>
+                        ) : (
+                          <span className="text-lg font-bold tracking-wide">MASUK</span>
+                        )}
+                      </Button>
+                      
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-gray-400 py-3 rounded-lg transition-all duration-300"
+                        onClick={() => window.location.href = '/'}
+                      >
                         <div className="flex items-center gap-2">
-                          <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
-                          Mengirim OTP...
+                          <HomeIcon className="w-4 h-4" />
+                          Kembali ke Beranda
                         </div>
-                      ) : (
-                        <div className="flex items-center gap-2">
-                          <LockIcon size={18} />
-                          Lanjut
-                        </div>
-                      )}
-                    </Button>
+                      </Button>
+                    </div>
                   </form>
                 ) : (
                   <>
