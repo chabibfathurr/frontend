@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import Meta from "@/components/Meta";
 import {
   FileCheck,
+  Lock,
+  LockIcon,
+  LockKeyhole,
   Mail,
   MapPin,
   Phone,
@@ -61,13 +64,13 @@ function HomePage() {
         </div>
 
         {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-6">
+        <div className="flex flex-col sm:flex-col gap-4 justify-center items-center pt-6">
           <Link to="/pendaftaran-pkk" className="w-full sm:w-auto">
             <Button
               size="lg"
-              className="w-full sm:w-auto bg-card hover:bg-accent text-card-foreground shadow-lg hover:shadow-xl transition-all duration-300 text-base md:text-lg px-8 py-6 rounded-xl font-medium"
+              className="w-full sm:w-auto bg-primary hover:bg-accent shadow-lg hover:shadow-xl transition-all duration-300 text-base md:text-lg px-8 py-6 rounded-xl font-medium"
             >
-              <FileCheck className="w-5 h-5 mr-2" />
+              <LockKeyhole className="w-5 h-5 mr-2" />
               Klik disini untuk Akses Sistem Informasi Uji Kompetensi!
             </Button>
           </Link>
@@ -75,7 +78,7 @@ function HomePage() {
           <Link to="/pendaftaran" className="w-full sm:w-auto">
             <Button
               size="lg"
-              className="w-full sm:w-auto bg-card hover:bg-accent text-card-foreground shadow-lg hover:shadow-xl transition-all duration-300 text-base md:text-lg px-8 py-6 rounded-xl font-medium"
+              className="w-full sm:w-auto bg-primary hover:bg-accent shadow-lg hover:shadow-xl transition-all duration-300 text-base md:text-lg px-8 py-6 rounded-xl font-medium"
             >
               <UserPlus className="w-5 h-5 mr-2" />
               Klik disini untuk Melakukan Pendaftaran!
