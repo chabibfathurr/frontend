@@ -16,14 +16,17 @@ const PendaftaranSchema = z.object({
   nama: z.string().min(3, "Masukkan nama lengkap"),
   tanggalLahir: z
     .string()
-    .regex(/^\d{2}\/\d{2}\/\d{4}$/, "Format tanggal dd/mm/yyyy")
-    .refine((val) => {
-      // ensure month is between 1 and 12
-      const parts = val.split("/");
-      if (parts.length !== 3) return false;
-      const month = Number(parts[1]);
-      return !Number.isNaN(month) && month >= 1 && month <= 12;
-    }, { message: "Bulan harus antara 01 dan 12" }),
+    .regex(/^\d{2}-\d{2}-\d{4}$/, "Format tanggal dd-mm-yyyy")
+    .refine(
+      (val) => {
+        // ensure month is between 1 and 12
+        const parts = val.split("-");
+        if (parts.length !== 3) return false;
+        const month = Number(parts[1]);
+        return !Number.isNaN(month) && month >= 1 && month <= 12;
+      },
+      { message: "Bulan harus antara 01 dan 12" }
+    ),
   jenisKelamin: z.string().min(1, "Pilih jenis kelamin"),
   hp: z.string().min(9, "Masukkan nomor HP yang valid"),
   email: z.string().email("Email tidak valid"),
@@ -85,48 +88,50 @@ export default function Pendaftaran() {
     const ok = await trigger(["nik", "nama", "tanggalLahir", "jenisKelamin"]);
     if (!ok) return;
     setCheckingNik(true);
-
+    // Build payload from form values (use watch to get current values)
     try {
+      const nikVal = watch("nik");
+      const namaVal = watch("nama");
+      const tglVal = watch("tanggalLahir");
+      const jkVal = watch("jenisKelamin");
+
       const payload = {
-        nik: (document.querySelector('input[name="nik"]') as HTMLInputElement)
-          ?.value,
-        nama: (document.querySelector('input[name="nama"]') as HTMLInputElement)
-          ?.value,
-        tanggalLahir: (
-          document.querySelector(
-            'input[name="tanggalLahir"]'
-          ) as HTMLInputElement
-        )?.value,
-        jenisKelamin: (
-          document.querySelector(
-            'select[name="jenisKelamin"]'
-          ) as HTMLSelectElement
-        )?.value,
+        nik: nikVal,
+        nama: namaVal,
+        jenis_kelamin: jkVal === "L" ? "Laki-Laki" : jkVal === "P" ? "Perempuan" : "",
+        tanggal_lahir: tglVal,
       };
 
-      const res = await api.post("/pendaftaran/verify-nik", payload, {
+      // use centralized api client (baseURL handled in src/lib/api.ts)
+      const res = await api.post(`/disdukcapil/cek-nik`, payload, {
         headers: { "Content-Type": "application/json" },
       });
 
-      // expect { verified: boolean, message?: string }
-      if (res?.data?.verified) {
+      // Response contract per spec: { status: '0000'|'0001', msg, data }
+      const body = res?.data;
+      if (body?.status === "0000") {
+        // success — show modal with body.data details
         setVerifiedNik(true);
-        // smooth transition: small timeout to allow CSS transition
+        setModalData(body.data || {});
+        setShowModal(true);
         setTimeout(() => setStep("data-lengkap"), 150);
       } else {
-        const msg = res?.data?.message || "NIK tidak terverifikasi";
+        const msg = body?.msg || "NIK tidak terverifikasi";
         setError("nik", { type: "manual", message: msg });
       }
     } catch (err: any) {
-      const msg =
-        err?.response?.data?.message ||
-        err?.message ||
-        "Terjadi kesalahan saat verifikasi NIK";
+      const msg = err?.response?.data?.msg || err?.message || "Terjadi kesalahan saat verifikasi NIK";
       setError("nik", { type: "server", message: String(msg) });
     } finally {
       setCheckingNik(false);
     }
   };
+
+  // modal state to display successful verification details
+  const [showModal, setShowModal] = useState(false);
+  const [modalData, setModalData] = useState<Record<string, any> | null>(null);
+
+  const closeModal = () => setShowModal(false);
 
   const formatDateInput = (value: string) => {
     const digits = value.replace(/\D/g, "").slice(0, 8); // ddmmyyyy
@@ -143,7 +148,7 @@ export default function Pendaftaran() {
       }
     }
 
-    return parts.join("/");
+    return parts.join("-");
   };
 
   const handleNext = async () => {
@@ -261,6 +266,18 @@ export default function Pendaftaran() {
                         type="text"
                         {...register("nik")}
                         placeholder="Nomor Induk Kependudukan"
+                        inputMode="numeric"
+                        maxLength={16}
+                        onInput={(e) => {
+                          const el = e.target as HTMLInputElement;
+                          const cleaned = el.value.replace(/\D/g, "").slice(0, 16);
+                          if (el.value !== cleaned) {
+                            el.value = cleaned;
+                            // re-dispatch input so react-hook-form picks up the change
+                            const ev = new Event("input", { bubbles: true });
+                            el.dispatchEvent(ev);
+                          }
+                        }}
                         className="w-full bg-gray-100 rounded px-4 py-3"
                       />
                       {errors.nik && (
@@ -296,7 +313,7 @@ export default function Pendaftaran() {
                       <input
                         type="text"
                         {...register("tanggalLahir")}
-                        placeholder="tanggal/bulan/tahun"
+                        placeholder="tanggal-bulan-tahun"
                         onChange={(e) => {
                           const formatted = formatDateInput(e.target.value);
                           (e.target as HTMLInputElement).value = formatted;
@@ -322,7 +339,7 @@ export default function Pendaftaran() {
                         className="w-full border rounded px-4 py-3 bg-gray-100"
                       >
                         <option value="">Pilih Jenis Kelamin</option>
-                        <option value="L">Laki-laki</option>
+                        <option value="L">Laki-Laki</option>
                         <option value="P">Perempuan</option>
                       </select>
                       {errors.jenisKelamin && (
@@ -455,6 +472,28 @@ export default function Pendaftaran() {
           </form>
         </div>
       </div>
+      {/* Verification result modal */}
+      {showModal && modalData && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/50" onClick={closeModal}></div>
+          <div className="relative bg-white rounded-lg shadow-lg max-w-lg w-full p-6">
+            <h3 className="text-lg font-bold mb-3">Hasil Verifikasi NIK</h3>
+            <p className="text-sm text-gray-600 mb-4">{modalData?.message || "Berikut hasil perbandingan data:"}</p>
+            <div className="grid grid-cols-1 gap-2 max-h-64 overflow-auto mb-4">
+              {Object.entries(modalData).map(([key, val]) => (
+                <div key={key} className="flex justify-between border-b py-2">
+                  <span className="text-sm text-gray-700 capitalize">{key.replace(/_/g, " ")}</span>
+                  <span className="text-sm font-medium text-gray-900">{val ?? "-"}</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-end gap-2">
+              <button className="px-4 py-2 rounded bg-gray-200" onClick={closeModal}>Tutup</button>
+              <button className="px-4 py-2 rounded bg-primary text-white" onClick={() => { closeModal(); setStep("data-lengkap"); }}>Lanjutkan</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
