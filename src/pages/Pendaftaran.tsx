@@ -1,0 +1,127 @@
+import React, { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+
+const PendaftaranSchema = z.object({
+  kewarganegaraan: z.string().min(1, "Pilih kewarganegaraan"),
+  nik: z
+    .string()
+    .min(16, "NIK harus 16 digit")
+    .max(16, "NIK harus 16 digit")
+    .regex(/^\d+$/, "NIK harus berupa angka"),
+  nama: z.string().min(3, "Masukkan nama lengkap"),
+  tanggalLahir: z
+    .string()
+    .regex(/^\d{2}-\d{2}-\d{4}$/, "Format tanggal dd-mm-yyyy"),
+  jenisKelamin: z.string().min(1, "Pilih jenis kelamin"),
+  hp: z.string().min(9, "Masukkan nomor HP yang valid"),
+  email: z.string().email("Email tidak valid"),
+});
+
+type PendaftaranForm = z.infer<typeof PendaftaranSchema>;
+
+export default function Pendaftaran() {
+  const [submitted, setSubmitted] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    reset,
+  } = useForm<PendaftaranForm>({
+    resolver: zodResolver(PendaftaranSchema),
+    defaultValues: {
+      kewarganegaraan: "Warga Negara Indonesia (WNI)",
+      nik: "",
+      nama: "",
+      tanggalLahir: "",
+      jenisKelamin: "",
+      hp: "",
+      email: "",
+    },
+  });
+
+  const onSubmit = async (data: PendaftaranForm) => {
+    // TODO: replace with real API call
+    console.log("submit pendaftaran", data);
+    setSubmitted(true);
+    setTimeout(() => {
+      setSubmitted(false);
+      reset();
+    }, 2000);
+  };
+
+  return (
+    <div className="container mx-auto py-8">
+      <div className="bg-white rounded-lg shadow p-8">
+        <h2 className="text-2xl font-bold text-center mb-6">Isi Identitas Anda</h2>
+
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block font-semibold mb-2">Kewarganegaraan <span className="text-red-500">*</span></label>
+              <select {...register("kewarganegaraan")} className="w-full border rounded px-4 py-3">
+                <option value="">Pilih Kewarganegaraan</option>
+                <option>Warga Negara Indonesia (WNI)</option>
+                <option>Warga Negara Asing (WNA)</option>
+              </select>
+              {errors.kewarganegaraan && <p className="text-red-500 text-sm mt-1">{errors.kewarganegaraan.message}</p>}
+            </div>
+
+            <div>
+              <label className="block font-semibold mb-2">Nama Lengkap (sesuai KTP) <span className="text-red-500">*</span></label>
+              <input type="text" {...register("nama")} placeholder="Nama Lengkap" className="w-full bg-gray-100 rounded px-4 py-3" />
+              {errors.nama && <p className="text-red-500 text-sm mt-1">{errors.nama.message}</p>}
+            </div>
+
+            <div>
+              <label className="block font-semibold mb-2">Nomor Induk Kependudukan <span className="text-red-500">*</span></label>
+              <input type="text" {...register("nik")} placeholder="Nomor Induk Kependudukan" className="w-full bg-gray-100 rounded px-4 py-3" />
+              {errors.nik && <p className="text-red-500 text-sm mt-1">{errors.nik.message}</p>}
+            </div>
+
+            <div>
+              <label className="block font-semibold mb-2">Jenis Kelamin <span className="text-red-500">*</span></label>
+              <select {...register("jenisKelamin")} className="w-full border rounded px-4 py-3 bg-gray-100">
+                <option value="">Pilih Jenis Kelamin</option>
+                <option value="L">Laki-laki</option>
+                <option value="P">Perempuan</option>
+              </select>
+              {errors.jenisKelamin && <p className="text-red-500 text-sm mt-1">{errors.jenisKelamin.message}</p>}
+            </div>
+
+            <div>
+              <label className="block font-semibold mb-2">Tanggal Lahir (dd-mm-yyyy) <span className="text-red-500">*</span></label>
+              <input type="text" {...register("tanggalLahir")} placeholder="dd-mm-yyyy" className="w-full bg-gray-100 rounded px-4 py-3" />
+              {errors.tanggalLahir && <p className="text-red-500 text-sm mt-1">{errors.tanggalLahir.message}</p>}
+            </div>
+
+            <div>
+              <label className="block font-semibold mb-2">Alamat Email <span className="text-red-500">*</span></label>
+              <input type="email" {...register("email")} placeholder="Email" className="w-full bg-gray-100 rounded px-4 py-3" />
+              {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>}
+            </div>
+
+            <div>
+              <label className="block font-semibold mb-2">Nomor HP (Whatsapp)<span className="text-red-500">*</span></label>
+              <input type="text" {...register("hp")} placeholder="Nomor HP" className="w-full bg-gray-100 rounded px-4 py-3" />
+              {errors.hp && <p className="text-red-500 text-sm mt-1">{errors.hp.message}</p>}
+            </div>
+
+          </div>
+
+          <div className="flex items-center justify-between mt-8 gap-4">
+            <button type="button" onClick={() => window.history.back()} className="bg-red-500 text-white px-6 py-3 rounded shadow">
+              ← Kembali
+            </button>
+
+            <button type="submit" disabled={isSubmitting} className="flex-1 bg-green-200 text-green-900 font-semibold px-6 py-3 rounded shadow">
+              {isSubmitting ? "Mengirim..." : submitted ? "Terkirim ✓" : "Daftar ✓"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

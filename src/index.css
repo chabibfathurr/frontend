@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 47.4% 11.2%;
+
+    /* GREEN THEME based on your screenshot */
+    --primary: 142.1 76.2% 36.3%; /* A medium green */
+    --primary-foreground: 0 0% 98%; /* White text */
+
+    --secondary: 142.1 76.2% 90%; /* Light green background */
+    --secondary-foreground: 142.1 76.2% 25%; /* Darker green text */
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 47.4% 11.2%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 222.2 47.4% 11.2%;
+    --foreground: 210 40% 98%;
+    --primary: 142.1 70% 40%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 222.2 47.4% 11.2%;
+  }
+}
