@@ -83,7 +83,7 @@ export function TableToolbar<T>({ table, search, onSearchChange, filters, getExp
     );
     const csv = lines.join("\n");
     const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
-    const ts = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+  const ts = new Date().toISOString().replace(/-/g, "").replace(/:/g, "").replace(/T/g, "").slice(0, 14);
     downloadBlob(blob, `export_${ts}.csv`);
   };
 
@@ -109,7 +109,7 @@ export function TableToolbar<T>({ table, search, onSearchChange, filters, getExp
       "</tbody>";
     const html = `<!DOCTYPE html><html><head><meta charset="utf-8" /></head><body><table>${thead}${tbody}</table></body></html>`;
     const blob = new Blob([html], { type: "application/vnd.ms-excel" });
-    const ts = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+  const ts = new Date().toISOString().replace(/-/g, "").replace(/:/g, "").replace(/T/g, "").slice(0, 14);
     downloadBlob(blob, `export_${ts}.xls`);
   };
 

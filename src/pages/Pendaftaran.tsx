@@ -14,8 +14,8 @@ const PendaftaranSchema = z.object({
     .min(16, "NIK harus 16 digit")
     .max(16, "NIK harus 16 digit")
     .regex(/^\d+$/, "NIK harus berupa angka"),
-  nama: z.string().min(3, "Masukkan nama lengkap"),
-  tanggalLahir: z
+  nama_lengkap: z.string().min(3, "Masukkan nama lengkap"),
+  tanggal_lahir: z
     .string()
     .regex(/^\d{2}-\d{2}-\d{4}$/, "Format tanggal dd-mm-yyyy")
     .refine(
@@ -28,9 +28,12 @@ const PendaftaranSchema = z.object({
       },
       { message: "Bulan harus antara 01 dan 12" }
     ),
-  jenisKelamin: z.string().min(1, "Pilih jenis kelamin"),
-  hp: z.string().min(9, "Masukkan nomor HP yang valid"),
+  jenis_kelamin: z.string().min(1, "Pilih jenis kelamin"),
+  no_hp: z.string().min(9, "Masukkan nomor HP yang valid"),
   email: z.string().email("Email tidak valid"),
+  whatsappInstalled: z.boolean().refine((v) => v === true, {
+    message: "Mohon konfirmasi bahwa nomor HP sudah terinstall WhatsApp",
+  }),
 });
 
 type PendaftaranForm = z.infer<typeof PendaftaranSchema>;
@@ -39,7 +42,6 @@ export default function Pendaftaran() {
   const [submitted, setSubmitted] = useState(false);
   // single step state: kewarganegaraan -> nik -> data-lengkap
 
-  
   const {
     register,
     handleSubmit,
@@ -53,11 +55,12 @@ export default function Pendaftaran() {
     defaultValues: {
       kewarganegaraan: "",
       nik: "",
-      nama: "",
-      tanggalLahir: "",
-      jenisKelamin: "",
-      hp: "",
+      nama_lengkap: "",
+      tanggal_lahir: "",
+      jenis_kelamin: "",
+      no_hp: "",
       email: "",
+      whatsappInstalled: false,
     },
   });
 
@@ -78,9 +81,10 @@ export default function Pendaftaran() {
   );
   // modal state to display successful verification details
   const [showModal, setShowModal] = useState(false);
-  const [modalData, setModalData] = useState<Record<string, any> | string | null>(null);
+  const [modalData, setModalData] = useState<
+    Record<string, any> | string | null
+  >(null);
   const [modalError, setModalError] = useState(false);
-  
 
   const kewarganegaraan = watch("kewarganegaraan");
 
@@ -92,20 +96,22 @@ export default function Pendaftaran() {
 
   const handleCheckNik = async () => {
     // validate the fields required for NIK check first
-    const ok = await trigger(["nik", "nama", "tanggalLahir", "jenisKelamin"]);
+  const ok = await trigger(["nik", "nama_lengkap", "tanggal_lahir", "jenis_kelamin"]);
     if (!ok) return;
     setCheckingNik(true);
     // Build payload from form values (use watch to get current values)
     try {
-      const nikVal = watch("nik");
-      const namaVal = watch("nama");
-      const tglVal = watch("tanggalLahir");
-      const jkVal = watch("jenisKelamin");
+  const nikVal = watch("nik");
+  const namaVal = watch("nama_lengkap");
+  const tglVal = watch("tanggal_lahir");
+  const jkVal = watch("jenis_kelamin");
 
       const payload = {
         nik: nikVal,
+        // backend expects field name 'nama'
         nama: namaVal,
-        jenis_kelamin: jkVal === "L" ? "Laki-Laki" : jkVal === "P" ? "Perempuan" : "",
+        jenis_kelamin:
+          jkVal === "L" ? "Laki-Laki" : jkVal === "P" ? "Perempuan" : "",
         tanggal_lahir: tglVal,
       };
 
@@ -130,7 +136,10 @@ export default function Pendaftaran() {
         setShowModal(true);
       }
     } catch (err: any) {
-      const msg = err?.response?.data?.msg || err?.message || "Terjadi kesalahan saat verifikasi NIK";
+      const msg =
+        err?.response?.data?.msg ||
+        err?.message ||
+        "Terjadi kesalahan saat verifikasi NIK";
       setModalError(true);
       setModalData(String(msg));
       setShowModal(true);
@@ -144,9 +153,12 @@ export default function Pendaftaran() {
   const formatDateInput = (value: string) => {
     const digits = value.replace(/\D/g, "").slice(0, 8); // ddmmyyyy
     const parts = [];
-    if (digits.length > 0) parts.push(digits.slice(0, Math.min(2, digits.length)));
-    if (digits.length > 2) parts.push(digits.slice(2, Math.min(4, digits.length)));
-    if (digits.length > 4) parts.push(digits.slice(4, Math.min(8, digits.length)));
+    if (digits.length > 0)
+      parts.push(digits.slice(0, Math.min(2, digits.length)));
+    if (digits.length > 2)
+      parts.push(digits.slice(2, Math.min(4, digits.length)));
+    if (digits.length > 4)
+      parts.push(digits.slice(4, Math.min(8, digits.length)));
     // If month part is complete (2 digits), clamp it to 01..12
     if (parts[1] && parts[1].length >= 2) {
       const mNum = Number(parts[1]);
@@ -163,7 +175,7 @@ export default function Pendaftaran() {
     if (step === "kewarganegaraan") {
       const ok = await trigger(["kewarganegaraan"]);
       if (!ok) return;
-      if (kewarganegaraan === "Warga Negara Indonesia (WNI)") {
+      if (kewarganegaraan === "WNI") {
         setStep("nik");
       } else {
         setStep("data-lengkap");
@@ -255,8 +267,8 @@ export default function Pendaftaran() {
                     className="w-full border rounded px-4 py-3"
                   >
                     <option value="">Pilih Kewarganegaraan</option>
-                    <option>Warga Negara Indonesia (WNI)</option>
-                    <option>Warga Negara Asing (WNA)</option>
+                    <option value="WNI">Warga Negara Indonesia (WNI)</option>
+                    <option value="WNA">Warga Negara Asing (WNA)</option>
                   </select>
                   {errors.kewarganegaraan && (
                     <p className="text-red-500 text-sm mt-1">
@@ -268,7 +280,7 @@ export default function Pendaftaran() {
 
               {/* For WNI: show NIK/name/dob/sex and a Check NIK button (only on nik step) */}
               {step === "nik" &&
-                kewarganegaraan === "Warga Negara Indonesia (WNI)" && (
+                kewarganegaraan === "WNI" && (
                   <div className="flex flex-col gap-4">
                     <div>
                       <label className="block font-semibold mb-2">
@@ -283,7 +295,9 @@ export default function Pendaftaran() {
                         maxLength={16}
                         onInput={(e) => {
                           const el = e.target as HTMLInputElement;
-                          const cleaned = el.value.replace(/\D/g, "").slice(0, 16);
+                          const cleaned = el.value
+                            .replace(/\D/g, "")
+                            .slice(0, 16);
                           if (el.value !== cleaned) {
                             el.value = cleaned;
                             // re-dispatch input so react-hook-form picks up the change
@@ -307,13 +321,13 @@ export default function Pendaftaran() {
                       </label>
                       <input
                         type="text"
-                        {...register("nama")}
+                        {...register("nama_lengkap")}
                         placeholder="Nama Lengkap"
                         className="w-full bg-gray-100 rounded px-4 py-3"
                       />
-                      {errors.nama && (
+                      {errors.nama_lengkap && (
                         <p className="text-red-500 text-sm mt-1">
-                          {errors.nama.message}
+                          {errors.nama_lengkap.message}
                         </p>
                       )}
                     </div>
@@ -325,7 +339,7 @@ export default function Pendaftaran() {
                       </label>
                       <input
                         type="text"
-                        {...register("tanggalLahir")}
+                        {...register("tanggal_lahir")}
                         placeholder="tanggal-bulan-tahun"
                         onChange={(e) => {
                           const formatted = formatDateInput(e.target.value);
@@ -336,9 +350,9 @@ export default function Pendaftaran() {
                         }}
                         className="w-full bg-gray-100 rounded px-4 py-3"
                       />
-                      {errors.tanggalLahir && (
+                      {errors.tanggal_lahir && (
                         <p className="text-red-500 text-sm mt-1">
-                          {errors.tanggalLahir.message}
+                          {errors.tanggal_lahir.message}
                         </p>
                       )}
                     </div>
@@ -348,16 +362,16 @@ export default function Pendaftaran() {
                         Jenis Kelamin <span className="text-red-500">*</span>
                       </label>
                       <select
-                        {...register("jenisKelamin")}
+                        {...register("jenis_kelamin")}
                         className="w-full border rounded px-4 py-3 bg-gray-100"
                       >
                         <option value="">Pilih Jenis Kelamin</option>
                         <option value="L">Laki-Laki</option>
                         <option value="P">Perempuan</option>
                       </select>
-                      {errors.jenisKelamin && (
+                      {errors.jenis_kelamin && (
                         <p className="text-red-500 text-sm mt-1">
-                          {errors.jenisKelamin.message}
+                          {errors.jenis_kelamin.message}
                         </p>
                       )}
                     </div>
@@ -375,7 +389,7 @@ export default function Pendaftaran() {
 
               {/* If WNA show name directly (only on data-lengkap step) */}
               {step === "data-lengkap" &&
-                kewarganegaraan === "Warga Negara Asing (WNA)" && (
+                kewarganegaraan === "WNA" && (
                   <>
                     <div>
                       <label className="block font-semibold mb-2">
@@ -383,21 +397,20 @@ export default function Pendaftaran() {
                       </label>
                       <input
                         type="text"
-                        {...register("nama")}
+                        {...register("nama_lengkap")}
                         placeholder="Nama Lengkap"
                         className="w-full bg-gray-100 rounded px-4 py-3"
                       />
-                      {errors.nama && (
+                      {errors.nama_lengkap && (
                         <p className="text-red-500 text-sm mt-1">
-                          {errors.nama.message}
+                          {errors.nama_lengkap.message}
                         </p>
                       )}
                     </div>
                   </>
                 )}
               {step === "data-lengkap" &&
-                (kewarganegaraan === "Warga Negara Asing (WNA)" ||
-                  verifiedNik) && (
+                (kewarganegaraan === "WNA" || verifiedNik) && (
                   <>
                     <div>
                       <label className="block font-semibold mb-2">
@@ -423,13 +436,33 @@ export default function Pendaftaran() {
                       </label>
                       <input
                         type="text"
-                        {...register("hp")}
+                        {...register("no_hp")}
                         placeholder="Nomor HP"
                         className="w-full bg-gray-100 rounded px-4 py-3"
                       />
-                      {errors.hp && (
+                      {errors.no_hp && (
                         <p className="text-red-500 text-sm mt-1">
-                          {errors.hp.message}
+                          {errors.no_hp.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col items-start gap-3">
+                      <div className="flex items-center gap-2">
+                        <input
+                          id="whatsappInstalled"
+                          type="checkbox"
+                          {...register("whatsappInstalled")}
+                          className=""
+                        />
+                        <label htmlFor="whatsappInstalled" className="text-sm">
+                          Saya memastikan nomor HP di atas sudah terinstall
+                          WhatsApp.
+                        </label>
+                      </div>
+                      {errors.whatsappInstalled && (
+                        <p className="text-red-500 text-sm mt-1">
+                          {errors.whatsappInstalled.message}
                         </p>
                       )}
                     </div>
@@ -505,18 +538,34 @@ export default function Pendaftaran() {
       >
         <div className="mb-4">
           {typeof modalData === "string" ? (
-            <p className={`text-sm ${modalError ? "text-red-600" : "text-gray-600"}`}>{modalData}</p>
+            <p
+              className={`text-sm ${modalError ? "text-red-600" : "text-gray-600"}`}
+            >
+              {modalData}
+            </p>
           ) : (
             <>
-              <p className="text-sm text-gray-600 mb-4">{(modalData as any)?.message || "Berikut hasil perbandingan data:"}</p>
+              <p className="text-sm text-gray-600 mb-4">
+                {(modalData as any)?.message ||
+                  "Berikut hasil perbandingan data:"}
+              </p>
               <div className="grid grid-cols-1 gap-2 max-h-64 overflow-auto">
                 {modalData &&
-                  Object.entries(modalData as Record<string, any>).map(([key, val]) => (
-                    <div key={key} className="flex justify-between border-b py-2">
-                      <span className="text-sm text-gray-700 capitalize">{key.replace(/_/g, " ")}</span>
-                      <span className="text-sm font-medium text-gray-900">{String(val ?? "-")}</span>
-                    </div>
-                  ))}
+                  Object.entries(modalData as Record<string, any>).map(
+                    ([key, val]) => (
+                      <div
+                        key={key}
+                        className="flex justify-between border-b py-2"
+                      >
+                        <span className="text-sm text-gray-700 capitalize">
+                          {key.replace(/_/g, " ")}
+                        </span>
+                        <span className="text-sm font-medium text-gray-900">
+                          {String(val ?? "-")}
+                        </span>
+                      </div>
+                    )
+                  )}
               </div>
             </>
           )}
