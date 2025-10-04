@@ -65,13 +65,56 @@ export default function Pendaftaran() {
   });
 
   const onSubmit = async (data: PendaftaranForm) => {
-    // TODO: replace with real API call
-    console.log("submit pendaftaran", data);
-    setSubmitted(true);
-    setTimeout(() => {
+    try {
+      setSubmitted(true);
+      
+      // Prepare payload for the API
+      const payload = {
+        kewarganegaraan: data.kewarganegaraan,
+        nik: data.nik,
+        nama_lengkap: data.nama_lengkap,
+        tanggal_lahir: data.tanggal_lahir,
+        jenis_kelamin: data.jenis_kelamin,
+        no_hp: data.no_hp,
+        email: data.email,
+      };
+
+      // Call the registration endpoint
+      const response = await api.post('/peserta/registrasi/new', payload, {
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      // If successful, redirect to success page
+      if (response.data) {
+        // Store registration data for success page
+        localStorage.setItem('registrationData', JSON.stringify({
+          nama_lengkap: data.nama_lengkap,
+          email: data.email,
+          no_hp: data.no_hp,
+          nik: data.nik,
+          kewarganegaraan: data.kewarganegaraan,
+          jenis_kelamin: data.jenis_kelamin,
+          tanggal_lahir: data.tanggal_lahir,
+          timestamp: new Date().toISOString()
+        }));
+        
+        // Redirect to success page
+        window.location.href = '/pendaftaran/success';
+      }
+    } catch (error: any) {
+      console.error('Registration error:', error);
+      
+      // Show error modal
+      const errorMessage = error?.response?.data?.message || 
+                          error?.response?.data?.msg || 
+                          error?.message || 
+                          'Terjadi kesalahan saat mendaftar. Silakan coba lagi.';
+      
+      setModalError(true);
+      setModalData(errorMessage);
+      setShowModal(true);
       setSubmitted(false);
-      reset();
-    }, 2000);
+    }
   };
 
   const [checkingNik, setCheckingNik] = useState(false);
@@ -221,7 +264,7 @@ export default function Pendaftaran() {
     <div>
       <div className="w-full bg-center bg-no-repeat bg-cover mb-0">
         <div className="backdrop-blur-sm bg-white/0">
-          <div className="mx-auto px-6 py-20 text-center">
+          <div className="mx-auto px-6 py-10 text-center">
             <h1 className="text-xl md:text-3xl lg:text-4xl font-extrabold text-primary drop-shadow-md">
               FORM PENDAFTARAN PESERTA
               <br />

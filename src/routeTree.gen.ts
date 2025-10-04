@@ -13,6 +13,7 @@ import { Route as PendaftaranPkkRouteImport } from './routes/pendaftaran-pkk'
 import { Route as PendaftaranRouteImport } from './routes/pendaftaran'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PendaftaranSuccessRouteImport } from './routes/pendaftaran_.success'
 
 const PendaftaranPkkRoute = PendaftaranPkkRouteImport.update({
   id: '/pendaftaran-pkk',
@@ -34,18 +35,25 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PendaftaranSuccessRoute = PendaftaranSuccessRouteImport.update({
+  id: '/pendaftaran_/success',
+  path: '/pendaftaran/success',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/pendaftaran': typeof PendaftaranRoute
   '/pendaftaran-pkk': typeof PendaftaranPkkRoute
+  '/pendaftaran/success': typeof PendaftaranSuccessRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/pendaftaran': typeof PendaftaranRoute
   '/pendaftaran-pkk': typeof PendaftaranPkkRoute
+  '/pendaftaran/success': typeof PendaftaranSuccessRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +61,30 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/pendaftaran': typeof PendaftaranRoute
   '/pendaftaran-pkk': typeof PendaftaranPkkRoute
+  '/pendaftaran_/success': typeof PendaftaranSuccessRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/pendaftaran' | '/pendaftaran-pkk'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/pendaftaran'
+    | '/pendaftaran-pkk'
+    | '/pendaftaran/success'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/pendaftaran' | '/pendaftaran-pkk'
-  id: '__root__' | '/' | '/login' | '/pendaftaran' | '/pendaftaran-pkk'
+  to:
+    | '/'
+    | '/login'
+    | '/pendaftaran'
+    | '/pendaftaran-pkk'
+    | '/pendaftaran/success'
+  id:
+    | '__root__'
+    | '/'
+    | '/login'
+    | '/pendaftaran'
+    | '/pendaftaran-pkk'
+    | '/pendaftaran_/success'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +92,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   PendaftaranRoute: typeof PendaftaranRoute
   PendaftaranPkkRoute: typeof PendaftaranPkkRoute
+  PendaftaranSuccessRoute: typeof PendaftaranSuccessRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +125,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pendaftaran_/success': {
+      id: '/pendaftaran_/success'
+      path: '/pendaftaran/success'
+      fullPath: '/pendaftaran/success'
+      preLoaderRoute: typeof PendaftaranSuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +140,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   PendaftaranRoute: PendaftaranRoute,
   PendaftaranPkkRoute: PendaftaranPkkRoute,
+  PendaftaranSuccessRoute: PendaftaranSuccessRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
