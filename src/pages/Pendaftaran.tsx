@@ -16,7 +16,14 @@ const PendaftaranSchema = z.object({
   nama: z.string().min(3, "Masukkan nama lengkap"),
   tanggalLahir: z
     .string()
-    .regex(/^\d{2}-\d{2}-\d{4}$/, "Format tanggal dd-mm-yyyy"),
+    .regex(/^\d{2}\/\d{2}\/\d{4}$/, "Format tanggal dd/mm/yyyy")
+    .refine((val) => {
+      // ensure month is between 1 and 12
+      const parts = val.split("/");
+      if (parts.length !== 3) return false;
+      const month = Number(parts[1]);
+      return !Number.isNaN(month) && month >= 1 && month <= 12;
+    }, { message: "Bulan harus antara 01 dan 12" }),
   jenisKelamin: z.string().min(1, "Pilih jenis kelamin"),
   hp: z.string().min(9, "Masukkan nomor HP yang valid"),
   email: z.string().email("Email tidak valid"),
@@ -121,6 +128,24 @@ export default function Pendaftaran() {
     }
   };
 
+  const formatDateInput = (value: string) => {
+    const digits = value.replace(/\D/g, "").slice(0, 8); // ddmmyyyy
+    const parts = [];
+    if (digits.length > 0) parts.push(digits.slice(0, Math.min(2, digits.length)));
+    if (digits.length > 2) parts.push(digits.slice(2, Math.min(4, digits.length)));
+    if (digits.length > 4) parts.push(digits.slice(4, Math.min(8, digits.length)));
+    // If month part is complete (2 digits), clamp it to 01..12
+    if (parts[1] && parts[1].length >= 2) {
+      const mNum = Number(parts[1]);
+      if (!Number.isNaN(mNum)) {
+        const clamped = Math.max(1, Math.min(12, mNum));
+        parts[1] = String(clamped).padStart(2, "0");
+      }
+    }
+
+    return parts.join("/");
+  };
+
   const handleNext = async () => {
     if (step === "kewarganegaraan") {
       const ok = await trigger(["kewarganegaraan"]);
@@ -167,7 +192,7 @@ export default function Pendaftaran() {
       <div className="w-full bg-center bg-no-repeat bg-cover mb-0">
         <div className="backdrop-blur-sm bg-white/0">
           <div className="mx-auto px-6 py-20 text-center">
-            <h1 className="text-xl md:text-3xl lg:text-5xl font-extrabold text-primary drop-shadow-md">
+            <h1 className="text-xl md:text-3xl lg:text-4xl font-extrabold text-primary drop-shadow-md">
               FORM PENDAFTARAN PESERTA
               <br />
               UJI KOMPETENSI
@@ -271,7 +296,14 @@ export default function Pendaftaran() {
                       <input
                         type="text"
                         {...register("tanggalLahir")}
-                        placeholder="dd-mm-yyyy"
+                        placeholder="tanggal/bulan/tahun"
+                        onChange={(e) => {
+                          const formatted = formatDateInput(e.target.value);
+                          (e.target as HTMLInputElement).value = formatted;
+                          // manually trigger react-hook-form change
+                          const ev = new Event("input", { bubbles: true });
+                          e.target.dispatchEvent(ev);
+                        }}
                         className="w-full bg-gray-100 rounded px-4 py-3"
                       />
                       {errors.tanggalLahir && (
