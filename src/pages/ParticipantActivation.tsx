@@ -33,7 +33,13 @@ const API_MESSAGES = {
 interface ActivationData {
   status: string;
   msg: string;
-  data: string;
+  data: {
+    message: string;
+    verified: boolean;
+    user_uuid: string;
+    peserta_uuid: string;
+    peserta_name: string;
+  };
   // Legacy fields for backward compatibility
   nama_lengkap?: string;
   email?: string;
@@ -72,7 +78,9 @@ export default function ParticipantActivation() {
             setActivationStatus("success");
           } else {
             setActivationStatus("error");
-            setErrorMessage(response.data.msg || API_MESSAGES.ACTIVATION_FAILED);
+            setErrorMessage(
+              response.data.msg || API_MESSAGES.ACTIVATION_FAILED
+            );
           }
         }
       } catch (error: any) {
@@ -133,10 +141,25 @@ export default function ParticipantActivation() {
               Aktivasi Berhasil!
             </h2>
             <p className="text-gray-600 mb-6">
-              {activationData?.data || activationData?.msg || API_MESSAGES.USER_ACTIVATED}
+              {activationData?.data?.message ||
+                activationData?.msg ||
+                API_MESSAGES.USER_ACTIVATED}
             </p>
 
-            
+            {/* Show additional activation details if available */}
+            {activationData?.data && (
+              <div className="bg-green-50 rounded-lg p-4 mb-6 flex items-center justify-center">
+                <div className="flex items-center gap-2 text-sm">
+                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  <span className="text-green-700">
+                    Status:{" "}
+                    {activationData.data.verified
+                      ? "Terverifikasi"
+                      : "Belum Terverifikasi"}
+                  </span>
+                </div>
+              </div>
+            )}
 
             <div className="bg-blue-50 rounded-lg p-6 mb-8">
               <h3 className="text-lg font-semibold mb-3 text-blue-800">
