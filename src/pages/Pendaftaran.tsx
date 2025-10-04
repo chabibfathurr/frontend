@@ -53,7 +53,7 @@ export default function Pendaftaran() {
   };
 
   return (
-    <div className="container mx-auto py-8">
+    <div className="container mx-auto py-8 px-36">
       <div className="bg-white rounded-lg shadow p-8">
         <h2 className="text-2xl font-bold text-center mb-6">Isi Identitas Anda</h2>
 

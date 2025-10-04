@@ -6,7 +6,7 @@ import {
   AuthCheckResponse,
   UserCrtlData,
 } from "@/type/AuthContext";
-import { checkUserAuth, getPublicAccessToken } from "@/lib/proxy";
+import { checkUserAuth, getPublicAccessToken } from "@/lib/api";
 import { useLocalStorage } from "@/context//UseLocalStorage";
 
 // Helper functions for intended URL management

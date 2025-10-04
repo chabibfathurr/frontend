@@ -4,7 +4,7 @@ import axios, {
   InternalAxiosRequestConfig,
 } from "axios";
 import qs from "qs";
-import { getPublicAccessToken } from "./proxy";
+import { formatPhoneNumber } from "./utils";
 
 let accessToken: string | null = localStorage.getItem("accessToken");
 let refreshToken: string | null = localStorage.getItem("refreshToken");
@@ -75,16 +75,12 @@ async function refresh(): Promise<string | null> {
 
   try {
     const payload = qs.stringify({});
-    const res = await axios.post(
-      `/api/auth/refresh-token`,
-      payload,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Refresh ${refreshToken}`,
-        },
-      }
-    );
+    const res = await axios.post(`/api/auth/refresh-token`, payload, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Refresh ${refreshToken}`,
+      },
+    });
 
     accessToken = res.data.token;
     refreshToken = res.data.refresh_token;
@@ -231,6 +227,149 @@ export const testApiConnection = async (): Promise<boolean> => {
   } catch (error) {
     return false;
   }
+};
+
+/**
+ * --- Merged functions originally from proxy.ts ---
+ * These functions perform auth-related requests but use axios directly
+ * to avoid circular interceptor behavior when necessary.
+ */
+
+// Get public access token
+export const getPublicAccessToken = async () => {
+  try {
+    const payload = {};
+    const response = await axios.post("/api/auth/public-access", payload, {
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    });
+
+    // If tokens present, update local storage/module tokens
+    if (
+      response.data?.data?.tokens?.accessToken &&
+      response.data?.data?.tokens?.refreshToken
+    ) {
+      updateTokens(
+        response.data.data.tokens.accessToken,
+        response.data.data.tokens.refreshToken
+      );
+    }
+
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+// Check user auth with provided token (direct call)
+export const checkUserAuth = async (token: string) => {
+  try {
+    const response = await axios.post(
+      "/api/auth/crtl-user-auth",
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        timeout: 5000,
+      }
+    );
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+// Verify OTP
+export const verifyOTP = async (phone: string, otp: string, token: string) => {
+  try {
+    const response = await axios.post(
+      "/api/auth/verify-otp",
+      { phone: formatPhoneNumber(phone), otp_code: Number(otp) },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        timeout: 5000,
+      }
+    );
+
+    if (
+      response.data?.data?.tokens?.accessToken &&
+      response.data?.data?.tokens?.refreshToken
+    ) {
+      updateTokens(
+        response.data.data.tokens.accessToken,
+        response.data.data.tokens.refreshToken
+      );
+    }
+
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+// Verify password/login
+export const verifyPassword = async (
+  phone: string,
+  otp: string,
+  token: string
+) => {
+  try {
+    const response = await axios.post(
+      "/api/auth/crtl-login",
+      { username: phone, password: otp },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        timeout: 5000,
+      }
+    );
+
+    if (
+      response.data?.data?.tokens?.accessToken &&
+      response.data?.data?.tokens?.refreshToken
+    ) {
+      updateTokens(
+        response.data.data.tokens.accessToken,
+        response.data.data.tokens.refreshToken
+      );
+    }
+
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+// Update tokens centrally (keeps module variables + localStorage in sync)
+export const updateTokens = (
+  newAccessToken: string,
+  newRefreshToken: string
+) => {
+  if (!newAccessToken || !newRefreshToken) {
+    throw new Error("Invalid tokens provided to updateTokens");
+  }
+  accessToken = newAccessToken;
+  refreshToken = newRefreshToken;
+  try {
+    localStorage.setItem("accessToken", newAccessToken);
+    localStorage.setItem("refreshToken", newRefreshToken);
+  } catch (err) {
+    console.error("Failed to save tokens to localStorage", err);
+  }
+};
+
+export const verifyTokenUpdate = () => {
+  const storedAccessToken = localStorage.getItem("accessToken");
+  const storedRefreshToken = localStorage.getItem("refreshToken");
+  return (
+    accessToken === storedAccessToken && refreshToken === storedRefreshToken
+  );
 };
 
 export default api;
