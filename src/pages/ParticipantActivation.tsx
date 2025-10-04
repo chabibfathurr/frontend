@@ -36,8 +36,8 @@ export default function ParticipantActivation() {
 
         // Call activation endpoint with UUID
         const response = await api.post(
-          `/peserta/activate/${uuid}`,
-          {},
+          `/peserta/activate/new-user`,
+          { uuid: uuid },
           {
             headers: { "Content-Type": "application/json" },
           }
@@ -46,36 +46,33 @@ export default function ParticipantActivation() {
         if (response.data) {
           setActivationData(response.data);
 
-          // Check if activation was successful or expired
-          if (
-            response.data.status === "success" ||
-            response.data.status === "activated"
-          ) {
+          // Check if activation was successful based on the new endpoint response
+          if (response.data.status === "0000") {
             setActivationStatus("success");
-          } else if (response.data.status === "expired") {
-            setActivationStatus("expired");
           } else {
             setActivationStatus("error");
-            setErrorMessage(response.data.message || "Aktivasi gagal");
+            setErrorMessage(response.data.msg || "Aktivasi gagal");
           }
         }
       } catch (error: any) {
         console.error("Activation error:", error);
 
-        // Check if it's an expired error
+        // Check if it's an expired error or other error types
         if (
           error?.response?.status === 410 ||
           error?.response?.data?.status === "expired" ||
-          error?.response?.data?.message?.toLowerCase().includes("expired")
+          error?.response?.data?.msg?.toLowerCase().includes("expired") ||
+          error?.response?.data?.msg?.toLowerCase().includes("kedaluwarsa")
         ) {
           setActivationStatus("expired");
           setErrorMessage(
-            error?.response?.data?.message || "Link aktivasi telah kedaluwarsa"
+            error?.response?.data?.msg || "Link aktivasi telah kedaluwarsa"
           );
         } else {
           setActivationStatus("error");
           setErrorMessage(
-            error?.response?.data?.message ||
+            error?.response?.data?.msg ||
+              error?.response?.data?.message ||
               error?.message ||
               "Terjadi kesalahan saat mengaktifkan akun. Silakan coba lagi."
           );
@@ -114,49 +111,12 @@ export default function ParticipantActivation() {
               Aktivasi Berhasil!
             </h2>
             <p className="text-gray-600 mb-6">
-              {activationData?.message ||
-                "Akun Anda telah berhasil diaktifkan. Anda sekarang dapat mengakses semua fitur."}
+              {
+                "Akun Anda telah berhasil diaktifkan. Anda sekarang dapat mengakses semua fitur."
+              }
             </p>
 
-            {activationData && (
-              <div className="bg-green-50 rounded-lg p-6 mb-8 text-left">
-                <h3 className="text-lg font-semibold mb-4 text-green-800">
-                  Detail Akun
-                </h3>
-
-                <div className="space-y-4">
-                  <div className="flex items-start gap-3">
-                    <CheckCircle className="w-5 h-5 text-green-500 mt-0.5" />
-                    <div>
-                      <p className="text-sm text-gray-600">Nama Lengkap</p>
-                      <p className="font-medium text-gray-800">
-                        {activationData.nama_lengkap}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Mail className="w-5 h-5 text-green-500 mt-0.5" />
-                    <div>
-                      <p className="text-sm text-gray-600">Email</p>
-                      <p className="font-medium text-gray-800">
-                        {activationData.email}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Phone className="w-5 h-5 text-green-500 mt-0.5" />
-                    <div>
-                      <p className="text-sm text-gray-600">Nomor HP</p>
-                      <p className="font-medium text-gray-800">
-                        {activationData.no_hp}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
+            
 
             <div className="bg-blue-50 rounded-lg p-6 mb-8">
               <h3 className="text-lg font-semibold mb-3 text-blue-800">
