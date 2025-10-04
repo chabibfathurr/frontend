@@ -56,7 +56,7 @@ function HomePage() {
           <p className="text-base md:text-lg lg:text-xl text-foreground/80 max-w-3xl mx-auto leading-relaxed text-pretty px-4">
             Uji kompetensi diselenggarakan oleh Lembaga Sertifikasi Kompetensi
             (LSK) yang diikuti oleh peserta didik kursus dan pelatihan serta
-            warga masyarakat yang belajar secara mandiri.
+            warga masyarakat yang belajar mandiri.
           </p>
         </div>
 

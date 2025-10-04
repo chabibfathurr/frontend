@@ -116,7 +116,7 @@ export default function Pendaftaran() {
               ← Kembali
             </button>
 
-            <button type="submit" disabled={isSubmitting} className="flex-1 bg-green-200 text-green-900 font-semibold px-6 py-3 rounded shadow">
+            <button type="submit" disabled={isSubmitting} className="flex-1 bg-primary text-primary-foreground font-semibold px-6 py-3 rounded shadow hover:brightness-90 transition-all">
               {isSubmitting ? "Mengirim..." : submitted ? "Terkirim ✓" : "Daftar ✓"}
             </button>
           </div>

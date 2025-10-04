@@ -7,12 +7,14 @@
     --background: 0 0% 100%;
     --foreground: 222.2 47.4% 11.2%;
 
-    /* GREEN THEME based on your screenshot */
-    --primary: 142.1 76.2% 36.3%; /* A medium green */
-    --primary-foreground: 0 0% 98%; /* White text */
+  /* Theme colors: primary and secondary (converted from hex) */
+  /* Primary: #52199c -> HSL approx 266.17 72.39% 35.49% */
+  --primary: 266.17 72.39% 35.49%;
+  --primary-foreground: 0 0% 100%; /* white */
 
-    --secondary: 142.1 76.2% 90%; /* Light green background */
-    --secondary-foreground: 142.1 76.2% 25%; /* Darker green text */
+  /* Secondary: #a565f8 -> HSL approx 266.15 91.14% 68.40% */
+  --secondary: 266.15 91.14% 68.40%;
+  --secondary-foreground: 266.15 20% 12%; /* dark text for contrast */
 
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
