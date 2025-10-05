@@ -15,6 +15,7 @@ import {
   UserCheck,
   CheckCheck,
   BookCheck,
+  Edit,
 } from "lucide-react";
 import Meta from "@/components/Meta";
 import { useAuth } from "@/context/AuthContext";
@@ -100,6 +101,13 @@ export default function SikompetenPage() {
                   0
                 </span>
               </button>
+
+              <Link to="/sikompeten-profile-update">
+                <button className="flex items-center space-x-2 px-3 py-2 text-sm text-gray-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors">
+                  <Edit className="w-4 h-4" />
+                  <span>Edit Profile</span>
+                </button>
+              </Link>
 
               <div className="flex items-center space-x-3">
                 <div className="text-right">
@@ -199,7 +207,9 @@ export default function SikompetenPage() {
                 >
                   <BookOpen className="w-5 h-5 text-blue-600 mr-3" />
                   <div className="text-left">
-                    <p className="font-medium text-gray-900">Daftar Uji Kompetensi</p>
+                    <p className="font-medium text-gray-900">
+                      Daftar Uji Kompetensi
+                    </p>
                     <p className="text-sm text-gray-500">
                       Klik disini untuk Daftar Uji Kompetensi
                     </p>
@@ -303,15 +313,17 @@ export default function SikompetenPage() {
                 <div className="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <User className="w-10 h-10 text-purple-600" />
                 </div>
-                {/* <h4 className="font-medium text-gray-900">
-                   {user?.profile?.name || 'Nama Pengguna'}
-                 </h4>
-                 <p className="text-sm text-gray-500 mb-4">
-                   {user?.role || 'Peserta'}
-                 </p> */}
-                <button className="w-full bg-purple-600 text-white py-2 px-4 rounded-lg hover:bg-purple-700 transition-colors">
-                  Edit Profil
-                </button>
+                <h4 className="font-medium text-gray-900">
+                  {user?.nama || "Nama Pengguna"}
+                </h4>
+                <p className="text-sm text-gray-500 mb-4">
+                  {user?.type || "Peserta"}
+                </p>
+                <Link to="/sikompeten-profile-update">
+                  <button className="w-full bg-purple-600 text-white py-2 px-4 rounded-lg hover:bg-purple-700 transition-colors">
+                    Edit Profil
+                  </button>
+                </Link>
               </div>
             </div>
 
