@@ -102,13 +102,6 @@ export default function SikompetenPage() {
                 </span>
               </button>
 
-              <Link to="/sikompeten-profile-update">
-                <button className="flex items-center space-x-2 px-3 py-2 text-sm text-gray-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors">
-                  <Edit className="w-4 h-4" />
-                  <span>Edit Profile</span>
-                </button>
-              </Link>
-
               <div className="flex items-center space-x-3">
                 <div className="text-right">
                   <div className="text-sm font-medium text-gray-900">
