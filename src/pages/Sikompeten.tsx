@@ -195,7 +195,7 @@ export default function SikompetenPage() {
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Link
-                  to="/sikompeten-daftar-uji-kompetensi"
+                  to="/sikompeten-daftar-uji-kompetensi-pkk"
                   className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
                 >
                   <BookOpen className="w-5 h-5 text-blue-600 mr-3" />
@@ -333,10 +333,13 @@ export default function SikompetenPage() {
                   <HomeIcon className="w-5 h-5 mr-3" />
                   Beranda
                 </Link>
-                <button className="flex items-center p-3 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors w-full text-left">
+                <Link
+                  to={"sikompeten-daftar-uji-kompetensi"}
+                  className="flex items-center p-3 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors w-full text-left"
+                >
                   <BookCheck className="w-5 h-5 mr-3" />
                   Daftar Uji Kompetensi
-                </button>
+                </Link>
                 {/* <button className="flex items-center p-3 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors w-full text-left">
                   <Settings className="w-5 h-5 mr-3" />
                   Pengaturan

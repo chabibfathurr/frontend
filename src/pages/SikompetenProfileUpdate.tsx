@@ -44,9 +44,9 @@ export default function SikompetenProfileUpdatePage() {
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
   };
 
@@ -57,29 +57,33 @@ export default function SikompetenProfileUpdatePage() {
     }
 
     setIsLoadingLocation(true);
-    
+
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
         setLocation({
           latitude,
           longitude,
-          address: `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`
+          address: `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`,
         });
         setIsLoadingLocation(false);
-        
+
         // Show confirmation that user should be at home
-        alert("Koordinat lokasi berhasil diambil. Pastikan Anda sedang berada di rumah saat melakukan pengambilan koordinat ini.");
+        alert(
+          "Koordinat lokasi berhasil diambil. Pastikan Anda sedang berada di rumah saat melakukan pengambilan koordinat ini."
+        );
       },
       (error) => {
         console.error("Error getting location:", error);
-        alert("Gagal mengambil lokasi. Pastikan GPS aktif dan izin lokasi diberikan.");
+        alert(
+          "Gagal mengambil lokasi. Pastikan GPS aktif dan izin lokasi diberikan."
+        );
         setIsLoadingLocation(false);
       },
       {
         enableHighAccuracy: true,
         timeout: 10000,
-        maximumAge: 0
+        maximumAge: 0,
       }
     );
   };
@@ -100,8 +104,8 @@ export default function SikompetenProfileUpdatePage() {
           <nav className="mb-6">
             <ol className="flex items-center space-x-2 text-sm text-gray-500">
               <li>
-                <Link 
-                  to="/sikompeten" 
+                <Link
+                  to="/sikompeten"
                   className="flex items-center hover:text-purple-600 transition-colors"
                 >
                   <Home className="w-4 h-4 mr-1" />
@@ -111,9 +115,7 @@ export default function SikompetenProfileUpdatePage() {
               <li>
                 <ChevronRightIcon className="w-4 h-4" />
               </li>
-              <li className="text-gray-900 font-medium">
-                Update Profile
-              </li>
+              <li className="text-gray-900 font-medium">Update Profile</li>
             </ol>
           </nav>
 
@@ -124,17 +126,11 @@ export default function SikompetenProfileUpdatePage() {
 
           {/* Action Buttons at Top */}
           <div className="flex gap-4 mb-6">
-            <Button
-              variant="outline"
-              className="flex items-center gap-2"
-            >
+            <Button variant="outline" className="flex items-center gap-2">
               <Camera className="w-4 h-4" />
               Ubah Pas Poto
             </Button>
-            <Button
-              variant="outline"
-              className="flex items-center gap-2"
-            >
+            <Button variant="outline" className="flex items-center gap-2">
               <Lock className="w-4 h-4" />
               Ubah Password
             </Button>
@@ -144,7 +140,14 @@ export default function SikompetenProfileUpdatePage() {
             {/* Main Form - Two Columns */}
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg font-semibold">Informasi Pribadi</CardTitle>
+                <CardTitle className="text-lg font-semibold">
+                  Informasi Pribadi
+                </CardTitle>
+                <div className="mt-2 p-3 bg-red-50 border border-red-200 rounded-md">
+                  <p className="text-sm text-red-600 font-medium">
+                    ⚠️ Jangan Berikan Informasi pribadi Anda kepada orang lain, termasuk tim support kami
+                  </p>
+                </div>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -155,7 +158,8 @@ export default function SikompetenProfileUpdatePage() {
                       <Input
                         id="kewarganegaraan"
                         value={formData.kewarganegaraan}
-                        onChange={(e) => handleInputChange("kewarganegaraan", e.target.value)}
+                        readOnly
+                        className="bg-gray-50 cursor-not-allowed"
                       />
                     </div>
 
@@ -164,7 +168,8 @@ export default function SikompetenProfileUpdatePage() {
                       <Input
                         id="nik"
                         value={formData.nik}
-                        onChange={(e) => handleInputChange("nik", e.target.value)}
+                        readOnly
+                        className="bg-gray-50 cursor-not-allowed"
                         maxLength={16}
                       />
                     </div>
@@ -174,8 +179,8 @@ export default function SikompetenProfileUpdatePage() {
                       <select
                         id="jenisKelamin"
                         value={formData.jenisKelamin}
-                        onChange={(e) => handleInputChange("jenisKelamin", e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        disabled
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed"
                       >
                         <option value="Laki-laki">Laki-laki</option>
                         <option value="Perempuan">Perempuan</option>
@@ -187,8 +192,83 @@ export default function SikompetenProfileUpdatePage() {
                       <Input
                         id="nomorHp"
                         value={formData.nomorHp}
-                        onChange={(e) => handleInputChange("nomorHp", e.target.value)}
+                        readOnly
+                        className="bg-gray-50 cursor-not-allowed"
                         type="tel"
+                      />
+                    </div>
+
+                  </div>
+
+                  {/* Right Column */}
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="namaLengkap">
+                        Nama Lengkap (sesuai KTP) *
+                      </Label>
+                      <Input
+                        id="namaLengkap"
+                        value={formData.namaLengkap}
+                        readOnly
+                        className="bg-gray-50 cursor-not-allowed"
+                      />
+                    </div>
+
+
+                    <div>
+                      <Label htmlFor="tanggalLahir">
+                        Tanggal Lahir (dd-mm-yyyy) *
+                      </Label>
+                      <Input
+                        id="tanggalLahir"
+                        value={formData.tanggalLahir}
+                        readOnly
+                        className="bg-gray-50 cursor-not-allowed"
+                        placeholder="dd-mm-yyyy"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="alamatEmail">Alamat Email *</Label>
+                      <Input
+                        id="alamatEmail"
+                        value={formData.alamatEmail}
+                        readOnly
+                        className="bg-gray-50 cursor-not-allowed"
+                        type="email"
+                      />
+                    </div>
+
+                  </div>
+                </div>
+
+              </CardContent>
+            </Card>
+
+            {/* Editable Information Card */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold">
+                  Informasi yang Dapat Diperbarui
+                </CardTitle>
+                <p className="text-sm text-gray-600 mt-1">
+                  Anda dapat mengubah informasi berikut sesuai kebutuhan
+                </p>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Left Column */}
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="tempatLahir">Tempat Lahir *</Label>
+                      <Input
+                        id="tempatLahir"
+                        value={formData.tempatLahir}
+                        onChange={(e) =>
+                          handleInputChange("tempatLahir", e.target.value)
+                        }
+                        placeholder="Masukkan tempat lahir"
+                        className="bg-white"
                       />
                     </div>
 
@@ -197,7 +277,9 @@ export default function SikompetenProfileUpdatePage() {
                       <select
                         id="provinsi"
                         value={formData.provinsi}
-                        onChange={(e) => handleInputChange("provinsi", e.target.value)}
+                        onChange={(e) =>
+                          handleInputChange("provinsi", e.target.value)
+                        }
                         className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
                       >
                         <option value="">Pilih Provinsi</option>
@@ -215,50 +297,15 @@ export default function SikompetenProfileUpdatePage() {
                   {/* Right Column */}
                   <div className="space-y-4">
                     <div>
-                      <Label htmlFor="namaLengkap">Nama Lengkap (sesuai KTP) *</Label>
-                      <Input
-                        id="namaLengkap"
-                        value={formData.namaLengkap}
-                        onChange={(e) => handleInputChange("namaLengkap", e.target.value)}
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="tempatLahir">Tempat Lahir *</Label>
-                      <Input
-                        id="tempatLahir"
-                        value={formData.tempatLahir}
-                        onChange={(e) => handleInputChange("tempatLahir", e.target.value)}
-                        placeholder="Masukkan tempat lahir"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="tanggalLahir">Tanggal Lahir (dd-mm-yyyy) *</Label>
-                      <Input
-                        id="tanggalLahir"
-                        value={formData.tanggalLahir}
-                        onChange={(e) => handleInputChange("tanggalLahir", e.target.value)}
-                        placeholder="dd-mm-yyyy"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="alamatEmail">Alamat Email *</Label>
-                      <Input
-                        id="alamatEmail"
-                        value={formData.alamatEmail}
-                        onChange={(e) => handleInputChange("alamatEmail", e.target.value)}
-                        type="email"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="tingkatPendidikan">Tingkat Pendidikan *</Label>
+                      <Label htmlFor="tingkatPendidikan">
+                        Tingkat Pendidikan *
+                      </Label>
                       <select
                         id="tingkatPendidikan"
                         value={formData.tingkatPendidikan}
-                        onChange={(e) => handleInputChange("tingkatPendidikan", e.target.value)}
+                        onChange={(e) =>
+                          handleInputChange("tingkatPendidikan", e.target.value)
+                        }
                         className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
                       >
                         <option value="">Pilih Tingkat Pendidikan</option>
@@ -280,12 +327,15 @@ export default function SikompetenProfileUpdatePage() {
                   <textarea
                     id="alamatRumah"
                     value={formData.alamatRumah}
-                    onChange={(e) => handleInputChange("alamatRumah", e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange("alamatRumah", e.target.value)
+                    }
                     placeholder="Masukkan Alamat anda..."
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 h-24 resize-none"
                   />
                   <p className="text-sm text-gray-600 mt-1">
-                    Masukkan Alamat rumah dan Alamat Google Map. Pastikan anda berada di Rumah.
+                    Masukkan Alamat rumah dan Alamat Google Map. Pastikan anda
+                    berada di Rumah.
                   </p>
                 </div>
               </CardContent>
@@ -294,7 +344,9 @@ export default function SikompetenProfileUpdatePage() {
             {/* GPS Location Section */}
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg font-semibold">Lokasi GPS</CardTitle>
+                <CardTitle className="text-lg font-semibold">
+                  Lokasi GPS
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
@@ -305,16 +357,21 @@ export default function SikompetenProfileUpdatePage() {
                     className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3"
                   >
                     <MapPin className="w-4 h-4 mr-2" />
-                    {isLoadingLocation ? "Mengambil Lokasi..." : "Klik disini untuk mengambil Lokasi Rumah (GPS)"}
+                    {isLoadingLocation
+                      ? "Mengambil Lokasi..."
+                      : "Klik disini untuk mengambil Lokasi Rumah (GPS)"}
                   </Button>
                   <p className="text-sm text-gray-600 mt-2">
-                    Pastikan saat melakukan pengambilan koordinat lokasi rumah, user sedang berada di rumah.
+                    Pastikan saat melakukan pengambilan koordinat lokasi rumah,
+                    user sedang berada di rumah.
                   </p>
                 </div>
 
                 {location.latitude && location.longitude && (
                   <div className="bg-gray-50 p-4 rounded-lg">
-                    <h4 className="font-medium text-gray-900 mb-2">Koordinat Lokasi:</h4>
+                    <h4 className="font-medium text-gray-900 mb-2">
+                      Koordinat Lokasi:
+                    </h4>
                     <p className="text-sm text-gray-600">
                       Latitude: {location.latitude.toFixed(6)}
                     </p>
@@ -333,7 +390,12 @@ export default function SikompetenProfileUpdatePage() {
                     <div className="text-center text-gray-500">
                       <MapPin className="w-12 h-12 mx-auto mb-2" />
                       <p>Google Maps akan ditampilkan di sini</p>
-                      <p className="text-sm">Koordinat: {location.latitude && location.longitude ? `${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}` : "Belum diambil"}</p>
+                      <p className="text-sm">
+                        Koordinat:{" "}
+                        {location.latitude && location.longitude
+                          ? `${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}`
+                          : "Belum diambil"}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -352,12 +414,12 @@ export default function SikompetenProfileUpdatePage() {
             </div>
 
             {/* Floating Hint */}
-            <div className="fixed bottom-20 left-10 bg-orange-500 text-white px-4 py-2 rounded-lg shadow-lg opacity-90">
+            {/* <div className="fixed bottom-20 left-10 bg-orange-500 text-white px-4 py-2 rounded-lg shadow-lg opacity-90">
               <div className="flex items-center">
                 <span className="text-sm">Klik untuk menyimpan profile</span>
                 <div className="ml-2 w-0 h-0 border-l-4 border-l-orange-500 border-t-4 border-t-transparent border-b-4 border-b-transparent"></div>
               </div>
-            </div>
+            </div> */}
           </form>
         </div>
       </div>
