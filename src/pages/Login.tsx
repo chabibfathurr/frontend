@@ -33,6 +33,33 @@ import { useAuth } from "@/context/AuthContext";
 import { useLocalStorage } from "@/context/UseLocalStorage";
 import { SuccessMessage } from "@/components/SuccessMessage";
 import { Link } from "@tanstack/react-router";
+import api from "@/lib/api";
+
+// API Response Status Constants
+const API_STATUS = {
+  SUCCESS: "0000",
+  ERROR: "0001",
+  EXPIRED: "0002",
+  INVALID: "0003",
+} as const;
+
+// API Response Messages
+const API_MESSAGES = {
+  LOGIN_SUCCESS: "Login berhasil",
+  LOGIN_FAILED: "Login gagal",
+  INVALID_CREDENTIALS: "Username atau password salah",
+  GENERAL_ERROR: "Terjadi kesalahan saat login. Silakan coba lagi.",
+  USER_INFO_FETCH_ERROR: "Gagal mengambil informasi pengguna",
+} as const;
+
+// LocalStorage Keys
+const STORAGE_KEYS = {
+  ACCESS_TOKEN: 'accessToken',
+  REFRESH_TOKEN: 'refreshToken', 
+  TOKEN_EXPIRES_IN: 'tokenExpiresIn',
+  USER_DATA: 'userData',
+  IS_AUTHENTICATED: 'isAuthenticated',
+} as const;
 
 // Zod schema for login form validation
 const loginSchema = z.object({
@@ -50,6 +77,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [loginError, setLoginError] = useState<string>("");
 
   // React Hook Form setup
   const {
@@ -69,13 +97,86 @@ export default function LoginPage() {
 
   const onSubmit = async (data: LoginForm) => {
     setIsLoading(true);
+    setLoginError("");
+    
     try {
-      console.log("Login data:", data);
-      // Add your login logic here
-      // await loginAPI(data.username, data.password);
+      // Call authentication endpoint
+      const loginResponse = await api.post('/auth/logged-in', {
+        username: data.username,
+        password: data.password,
+      }, {
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      // Check if login was successful
+      if (loginResponse.data && loginResponse.data.status === API_STATUS.SUCCESS) {
+        // Extract tokens from login response
+        // Expected response format:
+        // {
+        //   "status": "0000",
+        //   "msg": "Success", 
+        //   "data": {
+        //     "onboarding": { "complete": false },
+        //     "tokens": {
+        //       "accessToken": "...",
+        //       "refreshToken": "...",
+        //       "expiresIn": 1759627695555
+        //     }
+        //   }
+        // }
+        const loginData = loginResponse.data.data;
+        const { tokens } = loginData;
+        
+        // Store tokens in localStorage and sync with API client
+        localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, tokens.accessToken);
+        localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, tokens.refreshToken);
+        localStorage.setItem(STORAGE_KEYS.TOKEN_EXPIRES_IN, tokens.expiresIn.toString());
+        localStorage.setItem(STORAGE_KEYS.IS_AUTHENTICATED, 'true');
+        
+        // Import and use the updateTokens function to sync with API client
+        const { updateTokens } = await import('@/lib/api');
+        updateTokens(tokens.accessToken, tokens.refreshToken);
+        
+        // Fetch user information after successful login
+        // The API client will automatically handle token refresh if needed
+        try {
+          const userResponse = await api.post('/auth/user-auth', {}, {
+            headers: { 'Content-Type': 'application/json' },
+          });
+          
+          if (userResponse.data && userResponse.data.status === API_STATUS.SUCCESS) {
+            // Store user information
+            const userData = userResponse.data.data;
+            localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(userData));
+            
+            // Show success message and redirect
+            setIsSuccess(true);
+            setTimeout(() => {
+              window.location.href = '/dashboard';
+            }, 2000);
+          } else {
+            setLoginError(API_MESSAGES.USER_INFO_FETCH_ERROR);
+          }
+        } catch (userError: any) {
+          console.error('User info fetch error:', userError);
+          setLoginError(API_MESSAGES.USER_INFO_FETCH_ERROR);
+        }
+      } else {
+        // Handle login failure
+        const errorMessage = loginResponse.data?.msg || API_MESSAGES.INVALID_CREDENTIALS;
+        setLoginError(errorMessage);
+      }
     } catch (error: any) {
       console.error("Login failed:", error);
-      alert(error.response?.data?.message ?? "Login gagal. Silakan coba lagi.");
+      
+      // Handle different types of errors
+      if (error?.response?.status === 401) {
+        setLoginError(API_MESSAGES.INVALID_CREDENTIALS);
+      } else if (error?.response?.data?.msg) {
+        setLoginError(error.response.data.msg);
+      } else {
+        setLoginError(API_MESSAGES.GENERAL_ERROR);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -398,6 +499,24 @@ export default function LoginPage() {
                         </p>
                       )}
                     </div>
+
+                    {/* Login Error Message */}
+                    {loginError && (
+                      <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                        <p className="text-red-600 text-sm text-center">
+                          {loginError}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Success Message */}
+                    {isSuccess && (
+                      <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                        <p className="text-green-600 text-sm text-center">
+                          Login berhasil! Mengalihkan ke dashboard...
+                        </p>
+                      </div>
+                    )}
 
                     {/* Action Links */}
                     <div className="space-y-3 pt-4">

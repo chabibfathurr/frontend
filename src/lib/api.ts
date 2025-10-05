@@ -78,18 +78,28 @@ async function refresh(): Promise<string | null> {
     const res = await axios.post(`/api/auth/refresh-token`, payload, {
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Refresh ${refreshToken}`,
+        Authorization: `Bearer ${refreshToken}`,
       },
     });
 
-    accessToken = res.data.token;
-    refreshToken = res.data.refresh_token;
+    // Handle new response format with tokens structure
+    if (res.data?.data?.tokens) {
+      accessToken = res.data.data.tokens.accessToken;
+      refreshToken = res.data.data.tokens.refreshToken;
+    } else if (res.data?.token) {
+      // Fallback to old format
+      accessToken = res.data.token;
+      refreshToken = res.data.refresh_token;
+    } else {
+      throw new Error("Invalid refresh token response format");
+    }
 
     localStorage.setItem("accessToken", accessToken!);
     localStorage.setItem("refreshToken", refreshToken!);
 
     return accessToken;
   } catch (error) {
+    console.error("❌ Token refresh failed:", error);
     // If refresh fails, try to get a new public access token
     return await getNewPublicToken();
   }
@@ -264,7 +274,7 @@ export const getPublicAccessToken = async () => {
 export const checkUserAuth = async (token: string) => {
   try {
     const response = await axios.post(
-      "/api/auth/crtl-user-auth",
+      "/api/auth/user-auth",
       {},
       {
         headers: {
