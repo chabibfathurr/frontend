@@ -2,7 +2,6 @@ import React from "react";
 import { listCategory } from "@/api/category";
 import { Category } from "@/type/Category";
 import { CategoryTable } from "@/components/category/CategoryTable";
-import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Separator } from "@/components/ui/separator";
 import { Link } from "@tanstack/react-router";
 import { Spinner } from "@/components/ui/spinner";
@@ -94,40 +93,38 @@ const CategoryListPage: React.FC = () => {
   }, []);
 
   return (
-    <ProtectedRoute>
-      <div className="p-4">
-        <nav className="text-sm text-muted-foreground mb-2">
-          <ol className="flex items-center gap-2">
-            <li>
-              <Link to="/" className="hover:underline text-foreground">Dashboard</Link>
-            </li>
-            <li>/</li>
-            <li className="text-foreground">Category</li>
-          </ol>
-        </nav>
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold">Category</h1>
-        </div>
-        <Separator className="my-3" />
-        <CategoryTable
-          data={rows}
-          total={total}
-          page={urlState.page}
-          pageSize={urlState.limit}
-          search={urlState.keyword}
-          orderBy={urlState.orderBy}
-          orderDirection={urlState.orderDirection}
-          createdAtFrom={urlState.createdAtFrom}
-          createdAtTo={urlState.createdAtTo}
-          loading={loading}
-          onSearchChange={(q) => setUrlState((s) => ({ ...s, page: 1, keyword: q }))}
-          onOrderByChange={(v) => setUrlState((s) => ({ ...s, page: 1, orderBy: v }))}
-          onOrderDirectionChange={(v) => setUrlState((s) => ({ ...s, page: 1, orderDirection: v }))}
-          onPageChange={(p) => setUrlState((s) => ({ ...s, page: p }))}
-          onPageSizeChange={(sz) => setUrlState((s) => ({ ...s, page: 1, limit: sz }))}
-        />
+    <div className="p-4">
+      <nav className="text-sm text-muted-foreground mb-2">
+        <ol className="flex items-center gap-2">
+          <li>
+            <Link to="/" className="hover:underline text-foreground">Dashboard</Link>
+          </li>
+          <li>/</li>
+          <li className="text-foreground">Category</li>
+        </ol>
+      </nav>
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-semibold">Category</h1>
       </div>
-    </ProtectedRoute>
+      <Separator className="my-3" />
+      <CategoryTable
+        data={rows}
+        total={total}
+        page={urlState.page}
+        pageSize={urlState.limit}
+        search={urlState.keyword}
+        orderBy={urlState.orderBy}
+        orderDirection={urlState.orderDirection}
+        createdAtFrom={urlState.createdAtFrom}
+        createdAtTo={urlState.createdAtTo}
+        loading={loading}
+        onSearchChange={(q) => setUrlState((s) => ({ ...s, page: 1, keyword: q }))}
+        onOrderByChange={(v) => setUrlState((s) => ({ ...s, page: 1, orderBy: v }))}
+        onOrderDirectionChange={(v) => setUrlState((s) => ({ ...s, page: 1, orderDirection: v }))}
+        onPageChange={(p) => setUrlState((s) => ({ ...s, page: p }))}
+        onPageSizeChange={(sz) => setUrlState((s) => ({ ...s, page: 1, limit: sz }))}
+      />
+    </div>
   );
 };
 

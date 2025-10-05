@@ -10,15 +10,15 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   const { isAuthenticated, loading, setIntendedUrl } = useAuth();
   const location = useLocation();
 
-  // Pages that are allowed without authentication
-  const publicPaths = ["/", "/pendaftaran"];
+  // Only /sikompeten routes require authentication
+  const isProtectedRoute = location.pathname.startsWith("/sikompeten");
 
   useEffect(() => {
     // Save the current URL as intended URL only when accessing protected pages
-    if (!isAuthenticated && !loading && !publicPaths.includes(location.pathname)) {
+    if (!isAuthenticated && !loading && isProtectedRoute) {
       setIntendedUrl(location.pathname);
     }
-  }, [isAuthenticated, loading, location.pathname, setIntendedUrl]);
+  }, [isAuthenticated, loading, location.pathname, setIntendedUrl, isProtectedRoute]);
 
   if (loading) {
     return (
@@ -28,7 +28,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     );
   }
 
-  if (!isAuthenticated && !publicPaths.includes(location.pathname)) {
+  // Only redirect to login if accessing protected route without authentication
+  if (!isAuthenticated && isProtectedRoute) {
     return <Navigate to="/login" replace />;
   }
 

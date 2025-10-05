@@ -182,7 +182,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       clearIntendedUrl();
       window.location.href = intendedUrl;
     } else {
-      window.location.href = "/";
+      window.location.href = "/sikompeten";
     }
   };
 

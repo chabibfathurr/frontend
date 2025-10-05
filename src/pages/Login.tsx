@@ -2,7 +2,7 @@
 
 import type React from "react";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -70,6 +70,7 @@ const loginSchema = z.object({
 type LoginForm = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
+  const { isAuthenticated, loading: authLoading } = useAuth();
   const [step, setStep] = useState<"phone" | "otp" | "password">("phone");
   const [role, setRole] = useState("" as string);
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -78,6 +79,13 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [loginError, setLoginError] = useState<string>("");
+
+  // Redirect authenticated users to Sikompeten page
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      window.location.href = '/sikompeten';
+    }
+  }, [isAuthenticated, authLoading]);
 
   // React Hook Form setup
   const {
@@ -236,6 +244,36 @@ export default function LoginPage() {
     setStep("phone");
     setOtp("");
   };
+
+  // Show loading spinner while checking authentication
+  if (authLoading) {
+    return (
+      <>
+        <Meta />
+        <div className="min-h-screen flex items-center justify-center bg-gray-50">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-purple-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Memverifikasi autentikasi...</p>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  // Don't render login form if user is authenticated (redirect will happen)
+  if (isAuthenticated) {
+    return (
+      <>
+        <Meta />
+        <div className="min-h-screen flex items-center justify-center bg-gray-50">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-purple-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Mengalihkan ke SiKompeten...</p>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
