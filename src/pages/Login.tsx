@@ -145,34 +145,32 @@ export default function LoginPage() {
 
         // Import and use the updateTokens function to sync with API client
         const { updateTokens } = await import("@/lib/api");
-        updateTokens(tokens.accessToken, tokens.refreshToken);
-
-        window.location.href = "/sikompeten";
+        updateTokens(tokens.accessToken, tokens.refreshToken, tokens.expiresIn);
 
         // Fetch user information after successful login
         // The API client will automatically handle token refresh if needed
-        // try {
-        //   const userResponse = await api.post('/auth/user-auth', {}, {
-        //     headers: { 'Content-Type': 'application/json' },
-        //   });
+        try {
+          const userResponse = await api.post('/auth/user-auth', {}, {
+            headers: { 'Content-Type': 'application/json' },
+          });
 
-        //   if (userResponse.data && userResponse.data.status === API_STATUS.SUCCESS) {
-        //     // Store user information
-        //     const userData = userResponse.data.data;
-        //     localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(userData));
+          if (userResponse.data && userResponse.data.status === API_STATUS.SUCCESS) {
+            // Store user information
+            const userData = userResponse.data.data;
+            localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(userData));
 
-        //     // Show success message and redirect
-        //     setIsSuccess(true);
-        //     setTimeout(() => {
-        //       window.location.href = '/sikompeten';
-        //     }, 2000);
-        //   } else {
-        //     setLoginError(API_MESSAGES.USER_INFO_FETCH_ERROR);
-        //   }
-        // } catch (userError: any) {
-        //   console.error('User info fetch error:', userError);
-        //   setLoginError(API_MESSAGES.USER_INFO_FETCH_ERROR);
-        // }
+            // Show success message and redirect
+            setIsSuccess(true);
+            setTimeout(() => {
+              window.location.href = '/sikompeten';
+            }, 2000);
+          } else {
+            setLoginError(API_MESSAGES.USER_INFO_FETCH_ERROR);
+          }
+        } catch (userError: any) {
+          console.error('User info fetch error:', userError);
+          setLoginError(API_MESSAGES.USER_INFO_FETCH_ERROR);
+        }
       } else {
         // Handle login failure
         const errorMessage =

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Link } from "@tanstack/react-router";
 import {
   User,
@@ -14,40 +14,44 @@ import {
   Search,
 } from "lucide-react";
 import Meta from "@/components/Meta";
+import { useAuth } from "@/context/AuthContext";
 
 export default function SikompetenPage() {
-  const [userData, setUserData] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    // Get user data from localStorage
-    const storedUserData = localStorage.getItem('userData');
-    if (storedUserData) {
-      try {
-        setUserData(JSON.parse(storedUserData));
-      } catch (error) {
-        console.error('Error parsing user data:', error);
-      }
-    }
-    setIsLoading(false);
-  }, []);
+  const { user, loading, isAuthenticated, logout } = useAuth();
 
   const handleLogout = () => {
-    // Clear all authentication data
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
-    localStorage.removeItem('tokenExpiresIn');
-    localStorage.removeItem('userData');
-    localStorage.removeItem('isAuthenticated');
-    
+    logout();
     // Redirect to login page
     window.location.href = '/login';
   };
 
-  if (isLoading) {
+  if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-purple-600"></div>
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-purple-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Memverifikasi autentikasi...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="bg-white rounded-lg shadow-sm border p-8 max-w-md mx-4 text-center">
+          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <User className="w-8 h-8 text-red-600" />
+          </div>
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">Autentikasi Gagal</h2>
+          <p className="text-gray-600 mb-6">Anda harus login untuk mengakses halaman ini.</p>
+          <button
+            onClick={() => window.location.href = '/login'}
+            className="w-full bg-purple-600 text-white py-2 px-4 rounded-lg hover:bg-purple-700 transition-colors"
+          >
+            Kembali ke Login
+          </button>
+        </div>
       </div>
     );
   }
@@ -88,19 +92,19 @@ export default function SikompetenPage() {
                 </span>
               </button>
               
-              <div className="flex items-center space-x-3">
-                <div className="text-right">
-                  <p className="text-sm font-medium text-gray-900">
-                    {userData?.nama_lengkap || userData?.name || 'Pengguna'}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {userData?.email || 'user@example.com'}
-                  </p>
-                </div>
-                <div className="h-8 w-8 bg-purple-100 rounded-full flex items-center justify-center">
-                  <User className="w-4 h-4 text-purple-600" />
-                </div>
-              </div>
+               <div className="flex items-center space-x-3">
+                 <div className="text-right">
+                   <p className="text-sm font-medium text-gray-900">
+                     {user?.profile?.name || 'Pengguna'}
+                   </p>
+                   <p className="text-xs text-gray-500">
+                     {user?.role || 'Peserta'}
+                   </p>
+                 </div>
+                 <div className="h-8 w-8 bg-purple-100 rounded-full flex items-center justify-center">
+                   <User className="w-4 h-4 text-purple-600" />
+                 </div>
+               </div>
             </div>
           </div>
         </div>
@@ -252,12 +256,12 @@ export default function SikompetenPage() {
                 <div className="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <User className="w-10 h-10 text-purple-600" />
                 </div>
-                <h4 className="font-medium text-gray-900">
-                  {userData?.nama_lengkap || userData?.name || 'Nama Pengguna'}
-                </h4>
-                <p className="text-sm text-gray-500 mb-4">
-                  {userData?.email || 'user@example.com'}
-                </p>
+                 <h4 className="font-medium text-gray-900">
+                   {user?.profile?.name || 'Nama Pengguna'}
+                 </h4>
+                 <p className="text-sm text-gray-500 mb-4">
+                   {user?.role || 'Peserta'}
+                 </p>
                 <button className="w-full bg-purple-600 text-white py-2 px-4 rounded-lg hover:bg-purple-700 transition-colors">
                   Edit Profil
                 </button>

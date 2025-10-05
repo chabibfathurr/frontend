@@ -42,18 +42,16 @@ export default defineConfig(({ mode }) => {
               }
               // Check if request is to /auth/refresh-token
               else if (req.url?.startsWith("/auth/refresh-token")) {
-                // The Refresh header should be set by the client-side code
-                // This ensures the header is properly forwarded to the backend
-                console.log(
-                  "Proxy: Forwarding refresh-token request to backend"
-                );
-                console.log("Proxy: Request headers:", req.headers);
-                console.log(
-                  "Proxy: Authorization header:",
-                  req.headers.authorization
-                );
+                // Set all original request headers to the proxy request
+                Object.keys(req.headers).forEach(key => {
+                  const value = req.headers[key];
+                  if (value) {
+                    proxyReq.setHeader(key, value);
+                  }
+                });
               }
             });
+
           },
         },
       },

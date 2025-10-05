@@ -8,8 +8,57 @@ import { formatPhoneNumber } from "./utils";
 
 let accessToken: string | null = localStorage.getItem("accessToken");
 let refreshToken: string | null = localStorage.getItem("refreshToken");
+let tokenExpiresAt: number | null = null;
 let isSigningIn: Promise<string | null | unknown> | null = null;
 let isRefreshing = false;
+
+// Initialize token expiration time
+const initTokenExpiration = () => {
+  const expiresIn = localStorage.getItem("tokenExpiresIn");
+  if (expiresIn) {
+    tokenExpiresAt = parseInt(expiresIn);
+  }
+};
+
+// Check if token is expired or will expire soon (within 5 minutes)
+const isTokenExpired = (): boolean => {
+  if (!tokenExpiresAt) {
+    return false;
+  }
+  
+  // Add 5 minute buffer to refresh before actual expiration
+  const bufferTime = 5 * 60 * 1000; // 5 minutes in milliseconds
+  const now = Date.now();
+  
+  return now >= (tokenExpiresAt - bufferTime);
+};
+
+// Initialize token expiration on module load
+initTokenExpiration();
+
+// Set up periodic token expiration check
+let tokenCheckInterval: NodeJS.Timeout | null = null;
+
+const startTokenExpirationCheck = () => {
+  // Clear existing interval if any
+  if (tokenCheckInterval) {
+    clearInterval(tokenCheckInterval);
+  }
+
+  // Check every 30 seconds
+  tokenCheckInterval = setInterval(async () => {
+    if (accessToken && refreshToken && isTokenExpired()) {
+      try {
+        await refresh();
+      } catch (error) {
+        // Silent fail for background refresh
+      }
+    }
+  }, 30000); // Check every 30 seconds
+};
+
+// Start the token expiration check
+startTokenExpirationCheck();
 
 let failedQueue: {
   resolve: (token: string) => void;
@@ -26,9 +75,24 @@ async function signin(): Promise<string | null> {
   // Always attempt to sync with localStorage in case another module updated tokens
   accessToken = localStorage.getItem("accessToken");
   refreshToken = localStorage.getItem("refreshToken");
+  initTokenExpiration(); // Re-initialize expiration time
 
-  // If we already have a valid token, return it
-  if (accessToken) return accessToken;
+  // If we already have a valid token and it's not expired, return it
+  if (accessToken && !isTokenExpired()) {
+    return accessToken;
+  }
+
+  // If token is expired but we have a refresh token, try to refresh
+  if (accessToken && isTokenExpired() && refreshToken) {
+    try {
+      const newToken = await refresh();
+      if (newToken) {
+        return newToken;
+      }
+    } catch (error) {
+      // Continue to get new public token
+    }
+  }
 
   // If we're already in the process of signing in, wait for that to complete
   if (isSigningIn) {
@@ -74,35 +138,101 @@ async function refresh(): Promise<string | null> {
   }
 
   try {
-    const payload = qs.stringify({});
+    const payload = {};
+    
     const res = await axios.post(`/api/auth/refresh-token`, payload, {
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${refreshToken}`,
+        Authorization: `Refresh ${refreshToken}`,
       },
+      timeout: 10000, // 10 second timeout
     });
 
-    // Handle new response format with tokens structure
-    if (res.data?.data?.tokens) {
-      accessToken = res.data.data.tokens.accessToken;
-      refreshToken = res.data.data.tokens.refreshToken;
-    } else if (res.data?.token) {
-      // Fallback to old format
-      accessToken = res.data.token;
-      refreshToken = res.data.refresh_token;
-    } else {
-      throw new Error("Invalid refresh token response format");
+    return handleRefreshResponse(res);
+  } catch (error: any) {
+    // If it's a JSON parsing error, try alternative payload formats
+    if (error.response?.data?.msg?.includes('not valid JSON')) {
+      return await tryAlternativeRefreshPayload(refreshToken);
     }
 
-    localStorage.setItem("accessToken", accessToken!);
-    localStorage.setItem("refreshToken", refreshToken!);
-
-    return accessToken;
-  } catch (error) {
-    console.error("❌ Token refresh failed:", error);
     // If refresh fails, try to get a new public access token
     return await getNewPublicToken();
   }
+}
+
+// Try alternative payload formats for refresh token
+async function tryAlternativeRefreshPayload(refreshToken: string): Promise<string | null> {
+  // Try with no payload at all
+  try {
+    const res = await axios.post(`/api/auth/refresh-token`, undefined, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Refresh ${refreshToken}`,
+      },
+      timeout: 10000,
+    });
+    
+    return handleRefreshResponse(res);
+  } catch (error: any) {
+    // Continue to next attempt
+  }
+  
+  // Try with empty string
+  try {
+    const res = await axios.post(`/api/auth/refresh-token`, "", {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Refresh ${refreshToken}`,
+      },
+      timeout: 10000,
+    });
+    
+    return handleRefreshResponse(res);
+  } catch (error: any) {
+    // Continue to next attempt
+  }
+  
+  // Try with URL-encoded format
+  try {
+    const payload = qs.stringify({});
+    const res = await axios.post(`/api/auth/refresh-token`, payload, {
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Authorization: `Refresh ${refreshToken}`,
+      },
+      timeout: 10000,
+    });
+    
+    return handleRefreshResponse(res);
+  } catch (error: any) {
+    // All attempts failed
+  }
+  
+  return null;
+}
+
+// Helper function to handle refresh response
+function handleRefreshResponse(res: any): string | null {
+  // Handle new response format with tokens structure
+  if (res.data?.data?.tokens) {
+    accessToken = res.data.data.tokens.accessToken;
+    refreshToken = res.data.data.tokens.refreshToken;
+    tokenExpiresAt = res.data.data.tokens.expiresIn;
+  } else if (res.data?.token) {
+    // Fallback to old format
+    accessToken = res.data.token;
+    refreshToken = res.data.refresh_token;
+    // For old format, assume 1 hour expiration if not provided
+    tokenExpiresAt = Date.now() + (60 * 60 * 1000);
+  } else {
+    return null;
+  }
+
+  localStorage.setItem("accessToken", accessToken!);
+  localStorage.setItem("refreshToken", refreshToken!);
+  localStorage.setItem("tokenExpiresIn", tokenExpiresAt!.toString());
+
+  return accessToken;
 }
 
 // Helper function to get new public access token
@@ -359,13 +489,21 @@ export const verifyPassword = async (
 // Update tokens centrally (keeps module variables + localStorage in sync)
 export const updateTokens = (
   newAccessToken: string,
-  newRefreshToken: string
+  newRefreshToken: string,
+  expiresIn?: number
 ) => {
   if (!newAccessToken || !newRefreshToken) {
     throw new Error("Invalid tokens provided to updateTokens");
   }
   accessToken = newAccessToken;
   refreshToken = newRefreshToken;
+  
+  // Set expiration time if provided
+  if (expiresIn) {
+    tokenExpiresAt = expiresIn;
+    localStorage.setItem("tokenExpiresIn", expiresIn.toString());
+  }
+  
   try {
     localStorage.setItem("accessToken", newAccessToken);
     localStorage.setItem("refreshToken", newRefreshToken);
