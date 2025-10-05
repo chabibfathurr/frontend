@@ -12,6 +12,9 @@ import {
   BarChart3,
   Bell,
   Search,
+  UserCheck,
+  CheckCheck,
+  BookCheck,
 } from "lucide-react";
 import Meta from "@/components/Meta";
 import { useAuth } from "@/context/AuthContext";
@@ -137,7 +140,7 @@ export default function SikompetenPage() {
                 <p className="text-sm font-medium text-gray-600">
                   Program Aktif
                 </p>
-                <p className="text-2xl font-bold text-gray-900">12</p>
+                <p className="text-2xl font-bold text-gray-900">0</p>
               </div>
             </div>
           </div>
@@ -149,7 +152,7 @@ export default function SikompetenPage() {
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Sertifikat</p>
-                <p className="text-2xl font-bold text-gray-900">8</p>
+                <p className="text-2xl font-bold text-gray-900">0</p>
               </div>
             </div>
           </div>
@@ -163,7 +166,7 @@ export default function SikompetenPage() {
                 <p className="text-sm font-medium text-gray-600">
                   Jadwal Ujian
                 </p>
-                <p className="text-2xl font-bold text-gray-900">3</p>
+                <p className="text-2xl font-bold text-gray-900">0</p>
               </div>
             </div>
           </div>
@@ -175,7 +178,7 @@ export default function SikompetenPage() {
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Progress</p>
-                <p className="text-2xl font-bold text-gray-900">75%</p>
+                <p className="text-2xl font-bold text-gray-900">0%</p>
               </div>
             </div>
           </div>
@@ -193,9 +196,9 @@ export default function SikompetenPage() {
                 <button className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
                   <BookOpen className="w-5 h-5 text-blue-600 mr-3" />
                   <div className="text-left">
-                    <p className="font-medium text-gray-900">Daftar Program</p>
+                    <p className="font-medium text-gray-900">Daftar Uji Kompetensi</p>
                     <p className="text-sm text-gray-500">
-                      Lihat program kompetensi tersedia
+                      Klik disini untuk Daftar Uji Kompetensi
                     </p>
                   </div>
                 </button>
@@ -323,9 +326,13 @@ export default function SikompetenPage() {
                   Beranda
                 </Link>
                 <button className="flex items-center p-3 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors w-full text-left">
+                  <BookCheck className="w-5 h-5 mr-3" />
+                  Daftar Uji Kompetensi
+                </button>
+                {/* <button className="flex items-center p-3 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors w-full text-left">
                   <Settings className="w-5 h-5 mr-3" />
                   Pengaturan
-                </button>
+                </button> */}
                 <button
                   onClick={handleLogout}
                   className="flex items-center p-3 text-red-600 hover:bg-red-50 rounded-lg transition-colors w-full text-left"
