@@ -20,45 +20,20 @@ const initTokenExpiration = () => {
   }
 };
 
-// Check if token is expired or will expire soon (within 5 minutes)
+// Check if token is actually expired
 const isTokenExpired = (): boolean => {
   if (!tokenExpiresAt) {
     return false;
   }
   
-  // Add 5 minute buffer to refresh before actual expiration
-  const bufferTime = 5 * 60 * 1000; // 5 minutes in milliseconds
   const now = Date.now();
-  
-  return now >= (tokenExpiresAt - bufferTime);
+  return now >= tokenExpiresAt;
 };
 
 // Initialize token expiration on module load
 initTokenExpiration();
 
-// Set up periodic token expiration check
-let tokenCheckInterval: NodeJS.Timeout | null = null;
-
-const startTokenExpirationCheck = () => {
-  // Clear existing interval if any
-  if (tokenCheckInterval) {
-    clearInterval(tokenCheckInterval);
-  }
-
-  // Check every 30 seconds
-  tokenCheckInterval = setInterval(async () => {
-    if (accessToken && refreshToken && isTokenExpired()) {
-      try {
-        await refresh();
-      } catch (error) {
-        // Silent fail for background refresh
-      }
-    }
-  }, 30000); // Check every 30 seconds
-};
-
-// Start the token expiration check
-startTokenExpirationCheck();
+// Remove aggressive background refresh - only refresh on 401 responses
 
 let failedQueue: {
   resolve: (token: string) => void;
@@ -82,15 +57,17 @@ async function signin(): Promise<string | null> {
     return accessToken;
   }
 
-  // If token is expired but we have a refresh token, try to refresh
-  if (accessToken && isTokenExpired() && refreshToken) {
+  // Check if user is authenticated - if yes, try refresh token first
+  const isAuthenticated = localStorage.getItem("isAuthenticated") === "true";
+  
+  if (isAuthenticated && refreshToken) {
     try {
       const newToken = await refresh();
       if (newToken) {
         return newToken;
       }
     } catch (error) {
-      // Continue to get new public token
+      // If refresh fails, continue to get public access token
     }
   }
 
@@ -100,7 +77,7 @@ async function signin(): Promise<string | null> {
     return typeof result === "string" ? result : null;
   }
 
-  // Start the signin process
+  // Start the signin process (get public access token)
   isSigningIn = (async () => {
     try {
       const res = await getPublicAccessToken();
@@ -133,7 +110,13 @@ async function signin(): Promise<string | null> {
 // refresh token
 async function refresh(): Promise<string | null> {
   if (!refreshToken) {
-    // If no refresh token, get a new public access token
+    // If no refresh token, check if user is authenticated
+    const isAuthenticated = localStorage.getItem("isAuthenticated") === "true";
+    if (isAuthenticated) {
+      // If authenticated but no refresh token, this is an error state
+      throw new Error("No refresh token available for authenticated user");
+    }
+    // If not authenticated, get a new public access token
     return await getNewPublicToken();
   }
 
@@ -155,7 +138,14 @@ async function refresh(): Promise<string | null> {
       return await tryAlternativeRefreshPayload(refreshToken);
     }
 
-    // If refresh fails, try to get a new public access token
+    // If refresh fails, check authentication state
+    const isAuthenticated = localStorage.getItem("isAuthenticated") === "true";
+    if (isAuthenticated) {
+      // If authenticated but refresh fails, throw error (don't fall back to public access)
+      throw error;
+    }
+    
+    // If not authenticated, try to get a new public access token
     return await getNewPublicToken();
   }
 }
@@ -206,6 +196,13 @@ async function tryAlternativeRefreshPayload(refreshToken: string): Promise<strin
     return handleRefreshResponse(res);
   } catch (error: any) {
     // All attempts failed
+  }
+  
+  // Check authentication state before returning null
+  const isAuthenticated = localStorage.getItem("isAuthenticated") === "true";
+  if (isAuthenticated) {
+    // If authenticated but all refresh attempts failed, throw error
+    throw new Error("All refresh token attempts failed for authenticated user");
   }
   
   return null;
@@ -329,6 +326,9 @@ api.interceptors.response.use(
 
         localStorage.removeItem("accessToken");
         localStorage.removeItem("refreshToken");
+        localStorage.removeItem("tokenExpiresIn");
+        localStorage.removeItem("isAuthenticated");
+        localStorage.removeItem("userData");
 
         return Promise.reject(err);
       } finally {
@@ -414,7 +414,35 @@ export const checkUserAuth = async (token: string) => {
         timeout: 5000,
       }
     );
-    return response.data;
+
+    // Transform the response to match expected AuthCheckResponse format
+    const responseData = response.data;
+    
+    // Check if the response indicates success (status "0000")
+    const isSuccess = responseData.status === "0000";
+    
+    // Transform the response data to match UserCrtlData interface
+    const userData = {
+      uuid: responseData.data.uuid,
+      role: "peserta", // Default role since it's not in the response
+      profile: {
+        uuid: responseData.data.uuid,
+        name: "User", // Default name since it's not in the response
+        bank_sampah: {
+          uuid: responseData.data.uuid,
+          name: "Default Bank Sampah"
+        }
+      },
+      // Include the original response data for compatibility
+      complete_onboarding: responseData.data.complete_onboarding
+    };
+
+    return {
+      success: isSuccess,
+      statusCode: responseData.status,
+      message: responseData.msg,
+      data: userData
+    };
   } catch (error) {
     throw error;
   }

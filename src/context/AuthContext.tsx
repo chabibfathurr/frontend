@@ -117,7 +117,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       // console.log("CHECK AUTH : ", isAuth);
 
       if (!isAuth) {
-        console.log("isAuthenticated : ", isAuthenticated);
+        console.log("isAuthenticated XX : ", isAuthenticated);
       }
     } catch (err) {
       // console.error("fetchUser error:", err);
@@ -166,6 +166,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     clearIntendedUrl();
     // ensure api module is synced
     setAccessTokens(null, null);
+    
+    // Clear authentication and user data from localStorage
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    localStorage.removeItem("tokenExpiresIn");
+    localStorage.removeItem("isAuthenticated");
+    localStorage.removeItem("userData");
   };
 
   /** Redirect after successful login */
@@ -185,9 +192,44 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       try {
         // First, ensure API is initialized with a token
         console.log("🚀 Initializing app...");
+        console.log("🔍 Current token:", token);
+        console.log("🔍 Current user:", user);
+        console.log("🔍 Current isAuthenticated:", isAuthenticated);
+        
         await initializeApi();
 
-        // Then fetch user data
+        // Check if we have stored user data from login
+        const storedUserData = localStorage.getItem("userData");
+        if (storedUserData && token) {
+          try {
+            const parsedUserData = JSON.parse(storedUserData);
+            console.log("🔍 Found stored user data:", parsedUserData);
+            
+            // Transform stored data to match UserCrtlData interface
+            const transformedUserData = {
+              uuid: parsedUserData.uuid,
+              role: "peserta",
+              profile: {
+                uuid: parsedUserData.uuid,
+                name: "User", // Default name
+                bank_sampah: {
+                  uuid: parsedUserData.uuid,
+                  name: "Default Bank Sampah"
+                }
+              },
+              complete_onboarding: parsedUserData.complete_onboarding
+            };
+            
+            setUser(transformedUserData);
+            console.log("✅ Set user from stored data:", transformedUserData);
+            setLoading(false);
+            return;
+          } catch (parseError) {
+            console.error("❌ Failed to parse stored user data:", parseError);
+          }
+        }
+
+        // If no stored user data, fetch user data
         if (!user && loading) {
           await fetchUser(token);
         } else if (user) {
