@@ -47,8 +47,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
       setToken(tokens.accessToken);
       setRefreshToken(tokens.refreshToken);
-  // Sync module-level tokens in api.ts
-  setAccessTokens(tokens.accessToken, tokens.refreshToken);
+      // Sync module-level tokens in api.ts
+      setAccessTokens(tokens.accessToken, tokens.refreshToken);
 
       // Wait a bit for state to update
       await new Promise((resolve) => setTimeout(resolve, 100));
@@ -166,7 +166,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     clearIntendedUrl();
     // ensure api module is synced
     setAccessTokens(null, null);
-    
+
     // Clear authentication and user data from localStorage
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
@@ -195,7 +195,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         console.log("🔍 Current token:", token);
         console.log("🔍 Current user:", user);
         console.log("🔍 Current isAuthenticated:", isAuthenticated);
-        
+
         await initializeApi();
 
         // Check if we have stored user data from login
@@ -204,22 +204,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           try {
             const parsedUserData = JSON.parse(storedUserData);
             console.log("🔍 Found stored user data:", parsedUserData);
-            
+
             // Transform stored data to match UserCrtlData interface
             const transformedUserData = {
               uuid: parsedUserData.uuid,
-              role: "peserta",
-              profile: {
-                uuid: parsedUserData.uuid,
-                name: "User", // Default name
-                bank_sampah: {
-                  uuid: parsedUserData.uuid,
-                  name: "Default Bank Sampah"
-                }
-              },
-              complete_onboarding: parsedUserData.complete_onboarding
+              nama: parsedUserData.nama,
+              complete_onboarding: parsedUserData.complete_onboarding,
+              type: parsedUserData.type,
             };
-            
+
             setUser(transformedUserData);
             console.log("✅ Set user from stored data:", transformedUserData);
             setLoading(false);

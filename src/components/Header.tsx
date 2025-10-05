@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { LogIn, UserPlus, ArrowUpCircle } from "lucide-react";
+import { LogIn, UserPlus, ArrowUpCircle, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 import logo from "@/assets/header-logo.png";
+import { useAuth } from "@/context/AuthContext";
 
 const Header: React.FC = () => {
+  const { isAuthenticated, user, logout } = useAuth();
   const [isSticky, setIsSticky] = useState(false);
   const [showGoTop, setShowGoTop] = useState(false);
 
@@ -27,6 +29,11 @@ const Header: React.FC = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const handleLogout = () => {
+    logout();
+    window.location.href = "/";
+  };
+
   return (
     <>
       <header
@@ -40,23 +47,42 @@ const Header: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            <Link to="/login">
-              <Button
-                variant="outline"
-                size="sm"
-                className="flex items-center gap-2"
-              >
-                <LogIn className="w-4 h-4" />
-                Masuk
-              </Button>
-            </Link>
+            {isAuthenticated ? (
+              <>
+                {/* Show Logout button when logged in */}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex items-center gap-2"
+                  onClick={handleLogout}
+                >
+                  <LogOut className="w-4 h-4" />
+                  Logout
+                </Button>
+              </>
+            ) : (
+              <>
+                {/* Show Login button when not logged in */}
+                <Link to="/login">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex items-center gap-2"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    Masuk
+                  </Button>
+                </Link>
 
-            <Link to="/pendaftaran">
-              <Button size="sm" className="flex items-center gap-2">
-                <UserPlus className="w-4 h-4" />
-                Daftar
-              </Button>
-            </Link>
+                {/* Show Register button when not logged in */}
+                <Link to="/pendaftaran">
+                  <Button size="sm" className="flex items-center gap-2">
+                    <UserPlus className="w-4 h-4" />
+                    Daftar
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>

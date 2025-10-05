@@ -21,19 +21,11 @@ export interface UserData {
   profile: UserProfile;
 }
 
-export interface UserCrtlProfile {
-  uuid: string;
-  name: string;
-  bank_sampah: {
-    uuid: string;
-    name: string;
-  };
-}
-
 export interface UserCrtlData {
   uuid: string;
-  role: string;
-  profile: UserCrtlProfile;
+  complete_onboarding: boolean;
+  nama: string;
+  type: string;
 }
 
 export interface PublicAccessResponse {

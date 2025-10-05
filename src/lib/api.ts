@@ -25,7 +25,7 @@ const isTokenExpired = (): boolean => {
   if (!tokenExpiresAt) {
     return false;
   }
-  
+
   const now = Date.now();
   return now >= tokenExpiresAt;
 };
@@ -59,7 +59,7 @@ async function signin(): Promise<string | null> {
 
   // Check if user is authenticated - if yes, try refresh token first
   const isAuthenticated = localStorage.getItem("isAuthenticated") === "true";
-  
+
   if (isAuthenticated && refreshToken) {
     try {
       const newToken = await refresh();
@@ -122,7 +122,7 @@ async function refresh(): Promise<string | null> {
 
   try {
     const payload = {};
-    
+
     const res = await axios.post(`/api/auth/refresh-token`, payload, {
       headers: {
         "Content-Type": "application/json",
@@ -134,7 +134,7 @@ async function refresh(): Promise<string | null> {
     return handleRefreshResponse(res);
   } catch (error: any) {
     // If it's a JSON parsing error, try alternative payload formats
-    if (error.response?.data?.msg?.includes('not valid JSON')) {
+    if (error.response?.data?.msg?.includes("not valid JSON")) {
       return await tryAlternativeRefreshPayload(refreshToken);
     }
 
@@ -144,14 +144,16 @@ async function refresh(): Promise<string | null> {
       // If authenticated but refresh fails, throw error (don't fall back to public access)
       throw error;
     }
-    
+
     // If not authenticated, try to get a new public access token
     return await getNewPublicToken();
   }
 }
 
 // Try alternative payload formats for refresh token
-async function tryAlternativeRefreshPayload(refreshToken: string): Promise<string | null> {
+async function tryAlternativeRefreshPayload(
+  refreshToken: string
+): Promise<string | null> {
   // Try with no payload at all
   try {
     const res = await axios.post(`/api/auth/refresh-token`, undefined, {
@@ -161,12 +163,12 @@ async function tryAlternativeRefreshPayload(refreshToken: string): Promise<strin
       },
       timeout: 10000,
     });
-    
+
     return handleRefreshResponse(res);
   } catch (error: any) {
     // Continue to next attempt
   }
-  
+
   // Try with empty string
   try {
     const res = await axios.post(`/api/auth/refresh-token`, "", {
@@ -176,12 +178,12 @@ async function tryAlternativeRefreshPayload(refreshToken: string): Promise<strin
       },
       timeout: 10000,
     });
-    
+
     return handleRefreshResponse(res);
   } catch (error: any) {
     // Continue to next attempt
   }
-  
+
   // Try with URL-encoded format
   try {
     const payload = qs.stringify({});
@@ -192,19 +194,19 @@ async function tryAlternativeRefreshPayload(refreshToken: string): Promise<strin
       },
       timeout: 10000,
     });
-    
+
     return handleRefreshResponse(res);
   } catch (error: any) {
     // All attempts failed
   }
-  
+
   // Check authentication state before returning null
   const isAuthenticated = localStorage.getItem("isAuthenticated") === "true";
   if (isAuthenticated) {
     // If authenticated but all refresh attempts failed, throw error
     throw new Error("All refresh token attempts failed for authenticated user");
   }
-  
+
   return null;
 }
 
@@ -220,7 +222,7 @@ function handleRefreshResponse(res: any): string | null {
     accessToken = res.data.token;
     refreshToken = res.data.refresh_token;
     // For old format, assume 1 hour expiration if not provided
-    tokenExpiresAt = Date.now() + (60 * 60 * 1000);
+    tokenExpiresAt = Date.now() + 60 * 60 * 1000;
   } else {
     return null;
   }
@@ -417,31 +419,23 @@ export const checkUserAuth = async (token: string) => {
 
     // Transform the response to match expected AuthCheckResponse format
     const responseData = response.data;
-    
+
     // Check if the response indicates success (status "0000")
     const isSuccess = responseData.status === "0000";
-    
+
     // Transform the response data to match UserCrtlData interface
     const userData = {
       uuid: responseData.data.uuid,
-      role: "peserta", // Default role since it's not in the response
-      profile: {
-        uuid: responseData.data.uuid,
-        name: "User", // Default name since it's not in the response
-        bank_sampah: {
-          uuid: responseData.data.uuid,
-          name: "Default Bank Sampah"
-        }
-      },
-      // Include the original response data for compatibility
-      complete_onboarding: responseData.data.complete_onboarding
+      complete_onboarding: responseData.data.complete_onboarding,
+      nama: responseData.data.nama,
+      type: responseData.data.type,
     };
 
     return {
       success: isSuccess,
       statusCode: responseData.status,
       message: responseData.msg,
-      data: userData
+      data: userData,
     };
   } catch (error) {
     throw error;
@@ -525,13 +519,13 @@ export const updateTokens = (
   }
   accessToken = newAccessToken;
   refreshToken = newRefreshToken;
-  
+
   // Set expiration time if provided
   if (expiresIn) {
     tokenExpiresAt = expiresIn;
     localStorage.setItem("tokenExpiresIn", expiresIn.toString());
   }
-  
+
   try {
     localStorage.setItem("accessToken", newAccessToken);
     localStorage.setItem("refreshToken", newRefreshToken);

@@ -22,7 +22,7 @@ export default function SikompetenPage() {
   const handleLogout = () => {
     logout();
     // Redirect to login page
-    window.location.href = '/login';
+    window.location.href = "/login";
   };
 
   if (loading) {
@@ -43,10 +43,14 @@ export default function SikompetenPage() {
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <User className="w-8 h-8 text-red-600" />
           </div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Autentikasi Gagal</h2>
-          <p className="text-gray-600 mb-6">Anda harus login untuk mengakses halaman ini.</p>
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">
+            Autentikasi Gagal
+          </h2>
+          <p className="text-gray-600 mb-6">
+            Anda harus login untuk mengakses halaman ini.
+          </p>
           <button
-            onClick={() => window.location.href = '/login'}
+            onClick={() => (window.location.href = "/login")}
             className="w-full bg-purple-600 text-white py-2 px-4 rounded-lg hover:bg-purple-700 transition-colors"
           >
             Kembali ke Login
@@ -59,7 +63,7 @@ export default function SikompetenPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* <Meta title="SiKompeten - Dashboard" /> */}
-      
+
       {/* Header */}
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -67,7 +71,9 @@ export default function SikompetenPage() {
             {/* Logo and Title */}
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <h1 className="text-2xl font-bold text-purple-600">SiKompeten</h1>
+                <h1 className="text-2xl font-bold text-purple-600">
+                  SiKompeten
+                </h1>
               </div>
             </div>
 
@@ -88,23 +94,21 @@ export default function SikompetenPage() {
               <button className="p-2 text-gray-400 hover:text-gray-600 relative">
                 <Bell className="w-5 h-5" />
                 <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">
-                  3
+                  0
                 </span>
               </button>
-              
-               <div className="flex items-center space-x-3">
-                 <div className="text-right">
-                   <p className="text-sm font-medium text-gray-900">
-                     {user?.profile?.name || 'Pengguna'}
-                   </p>
-                   <p className="text-xs text-gray-500">
-                     {user?.role || 'Peserta'}
-                   </p>
-                 </div>
-                 <div className="h-8 w-8 bg-purple-100 rounded-full flex items-center justify-center">
-                   <User className="w-4 h-4 text-purple-600" />
-                 </div>
-               </div>
+
+              <div className="flex items-center space-x-3">
+                <div className="text-right">
+                  <div className="text-sm font-medium text-gray-900">
+                    {user?.nama}
+                  </div>
+                  <div className="text-xs text-gray-500">{user?.type}</div>
+                </div>
+                <div className="h-8 w-8 bg-purple-100 rounded-full flex items-center justify-center">
+                  <User className="w-4 h-4 text-purple-600" />
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -117,7 +121,8 @@ export default function SikompetenPage() {
             Selamat datang di SiKompeten!
           </h2>
           <p className="text-purple-100">
-            Platform kompetensi dan sertifikasi profesional untuk pengembangan karir Anda.
+            Platform kompetensi dan sertifikasi profesional untuk pengembangan
+            karir Anda.
           </p>
         </div>
 
@@ -129,7 +134,9 @@ export default function SikompetenPage() {
                 <BookOpen className="w-6 h-6 text-blue-600" />
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Program Aktif</p>
+                <p className="text-sm font-medium text-gray-600">
+                  Program Aktif
+                </p>
                 <p className="text-2xl font-bold text-gray-900">12</p>
               </div>
             </div>
@@ -153,7 +160,9 @@ export default function SikompetenPage() {
                 <Calendar className="w-6 h-6 text-yellow-600" />
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Jadwal Ujian</p>
+                <p className="text-sm font-medium text-gray-600">
+                  Jadwal Ujian
+                </p>
                 <p className="text-2xl font-bold text-gray-900">3</p>
               </div>
             </div>
@@ -177,13 +186,17 @@ export default function SikompetenPage() {
           {/* Left Column - Quick Actions */}
           <div className="lg:col-span-2">
             <div className="bg-white rounded-lg shadow-sm border p-6 mb-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Aksi Cepat</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                Aksi Cepat
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <button className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
                   <BookOpen className="w-5 h-5 text-blue-600 mr-3" />
                   <div className="text-left">
                     <p className="font-medium text-gray-900">Daftar Program</p>
-                    <p className="text-sm text-gray-500">Lihat program kompetensi tersedia</p>
+                    <p className="text-sm text-gray-500">
+                      Lihat program kompetensi tersedia
+                    </p>
                   </div>
                 </button>
 
@@ -191,7 +204,9 @@ export default function SikompetenPage() {
                   <Calendar className="w-5 h-5 text-green-600 mr-3" />
                   <div className="text-left">
                     <p className="font-medium text-gray-900">Jadwal Ujian</p>
-                    <p className="text-sm text-gray-500">Lihat jadwal ujian mendatang</p>
+                    <p className="text-sm text-gray-500">
+                      Lihat jadwal ujian mendatang
+                    </p>
                   </div>
                 </button>
 
@@ -199,7 +214,9 @@ export default function SikompetenPage() {
                   <FileText className="w-5 h-5 text-purple-600 mr-3" />
                   <div className="text-left">
                     <p className="font-medium text-gray-900">Hasil Ujian</p>
-                    <p className="text-sm text-gray-500">Lihat hasil ujian terbaru</p>
+                    <p className="text-sm text-gray-500">
+                      Lihat hasil ujian terbaru
+                    </p>
                   </div>
                 </button>
 
@@ -207,7 +224,9 @@ export default function SikompetenPage() {
                   <Award className="w-5 h-5 text-yellow-600 mr-3" />
                   <div className="text-left">
                     <p className="font-medium text-gray-900">Sertifikat</p>
-                    <p className="text-sm text-gray-500">Download sertifikat Anda</p>
+                    <p className="text-sm text-gray-500">
+                      Download sertifikat Anda
+                    </p>
                   </div>
                 </button>
               </div>
@@ -215,33 +234,53 @@ export default function SikompetenPage() {
 
             {/* Recent Activity */}
             <div className="bg-white rounded-lg shadow-sm border p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Aktivitas Terbaru</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                Aktivitas Terbaru
+              </h3>
               <div className="space-y-4">
                 <div className="flex items-center p-3 bg-gray-50 rounded-lg">
                   <div className="w-2 h-2 bg-green-500 rounded-full mr-3"></div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-900">Ujian Kompetensi Digital Marketing</p>
-                    <p className="text-xs text-gray-500">Selesai - 2 jam yang lalu</p>
+                    <p className="text-sm font-medium text-gray-900">
+                      Ujian Kompetensi Digital Marketing
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Selesai - 2 jam yang lalu
+                    </p>
                   </div>
-                  <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Lulus</span>
+                  <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">
+                    Lulus
+                  </span>
                 </div>
 
                 <div className="flex items-center p-3 bg-gray-50 rounded-lg">
                   <div className="w-2 h-2 bg-blue-500 rounded-full mr-3"></div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-900">Pendaftaran Program Data Science</p>
-                    <p className="text-xs text-gray-500">Daftar - 1 hari yang lalu</p>
+                    <p className="text-sm font-medium text-gray-900">
+                      Pendaftaran Program Data Science
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Daftar - 1 hari yang lalu
+                    </p>
                   </div>
-                  <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">Aktif</span>
+                  <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
+                    Aktif
+                  </span>
                 </div>
 
                 <div className="flex items-center p-3 bg-gray-50 rounded-lg">
                   <div className="w-2 h-2 bg-yellow-500 rounded-full mr-3"></div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-900">Sertifikat Project Management</p>
-                    <p className="text-xs text-gray-500">Download - 3 hari yang lalu</p>
+                    <p className="text-sm font-medium text-gray-900">
+                      Sertifikat Project Management
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Download - 3 hari yang lalu
+                    </p>
                   </div>
-                  <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">Selesai</span>
+                  <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">
+                    Selesai
+                  </span>
                 </div>
               </div>
             </div>
@@ -251,17 +290,19 @@ export default function SikompetenPage() {
           <div className="space-y-6">
             {/* Profile Card */}
             <div className="bg-white rounded-lg shadow-sm border p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Profil Saya</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                Profil Saya
+              </h3>
               <div className="text-center">
                 <div className="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <User className="w-10 h-10 text-purple-600" />
                 </div>
-                 <h4 className="font-medium text-gray-900">
+                {/* <h4 className="font-medium text-gray-900">
                    {user?.profile?.name || 'Nama Pengguna'}
                  </h4>
                  <p className="text-sm text-gray-500 mb-4">
                    {user?.role || 'Peserta'}
-                 </p>
+                 </p> */}
                 <button className="w-full bg-purple-600 text-white py-2 px-4 rounded-lg hover:bg-purple-700 transition-colors">
                   Edit Profil
                 </button>
@@ -270,7 +311,9 @@ export default function SikompetenPage() {
 
             {/* Quick Links */}
             <div className="bg-white rounded-lg shadow-sm border p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Menu Utama</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                Menu Utama
+              </h3>
               <div className="space-y-3">
                 <Link
                   to="/"
@@ -295,19 +338,33 @@ export default function SikompetenPage() {
 
             {/* Notifications */}
             <div className="bg-white rounded-lg shadow-sm border p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Notifikasi</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                Notifikasi
+              </h3>
               <div className="space-y-3">
                 <div className="p-3 bg-blue-50 rounded-lg">
-                  <p className="text-sm font-medium text-blue-900">Ujian Mendatang</p>
-                  <p className="text-xs text-blue-700">Ujian Data Science - 2 hari lagi</p>
+                  <p className="text-sm font-medium text-blue-900">
+                    Ujian Mendatang
+                  </p>
+                  <p className="text-xs text-blue-700">
+                    Ujian Data Science - 2 hari lagi
+                  </p>
                 </div>
                 <div className="p-3 bg-green-50 rounded-lg">
-                  <p className="text-sm font-medium text-green-900">Sertifikat Tersedia</p>
-                  <p className="text-xs text-green-700">Digital Marketing - Siap download</p>
+                  <p className="text-sm font-medium text-green-900">
+                    Sertifikat Tersedia
+                  </p>
+                  <p className="text-xs text-green-700">
+                    Digital Marketing - Siap download
+                  </p>
                 </div>
                 <div className="p-3 bg-yellow-50 rounded-lg">
-                  <p className="text-sm font-medium text-yellow-900">Pengingat</p>
-                  <p className="text-xs text-yellow-700">Update profil untuk verifikasi</p>
+                  <p className="text-sm font-medium text-yellow-900">
+                    Pengingat
+                  </p>
+                  <p className="text-xs text-yellow-700">
+                    Update profil untuk verifikasi
+                  </p>
                 </div>
               </div>
             </div>
