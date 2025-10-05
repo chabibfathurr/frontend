@@ -334,7 +334,7 @@ export default function SikompetenPage() {
                   Beranda
                 </Link>
                 <Link
-                  to={"sikompeten-daftar-uji-kompetensi"}
+                  to={"/sikompeten-daftar-uji-kompetensi"}
                   className="flex items-center p-3 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors w-full text-left"
                 >
                   <BookCheck className="w-5 h-5 mr-3" />
