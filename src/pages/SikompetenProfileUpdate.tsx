@@ -14,22 +14,39 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Meta from "@/components/Meta";
+import api from "@/lib/api";
+
+// Interface for API response
+interface ProfileData {
+  uuid: string;
+  nama_lengkap: string;
+  kewarganegaraan: string;
+  nik: string;
+  tanggal_lahir: string;
+  jenis_kelamin: string;
+  no_hp: string;
+  email: string;
+  status: string;
+}
 
 export default function SikompetenProfileUpdatePage() {
   const [formData, setFormData] = useState({
-    kewarganegaraan: "WNI",
-    nik: "9197197197197197",
-    namaLengkap: "test",
+    kewarganegaraan: "",
+    nik: "",
+    namaLengkap: "",
     tempatLahir: "",
-    tanggalLahir: "01-01-1970",
-    jenisKelamin: "Laki-laki",
-    nomorHp: "111111111111111111111111111111",
-    alamatEmail: "thewhopt519@tractorjj.com",
+    tanggalLahir: "",
+    jenisKelamin: "",
+    nomorHp: "",
+    alamatEmail: "",
     provinsi: "",
     kabupaten: "",
     tingkatPendidikan: "",
     alamatRumah: "",
   });
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const [location, setLocation] = useState<{
     latitude: number | null;
@@ -42,6 +59,56 @@ export default function SikompetenProfileUpdatePage() {
   });
 
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
+
+  // Function to mask NIK (show first 3 and last 3 digits)
+  const maskNIK = (nik: string): string => {
+    if (!nik || nik.length < 6) return nik;
+    const firstThree = nik.substring(0, 3);
+    const lastThree = nik.substring(nik.length - 3);
+    const middleAsterisks = '*'.repeat(nik.length - 6);
+    return `${firstThree}${middleAsterisks}${lastThree}`;
+  };
+
+  // Fetch profile data on component mount
+  useEffect(() => {
+    const fetchProfileData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        const response = await api.get('/peserta/informasi/detail');
+        
+        if (response.data && response.data.status === "0000") {
+          const profileData: ProfileData = response.data.data;
+          
+          // Map API response to form data
+          setFormData({
+            kewarganegaraan: profileData.kewarganegaraan || "",
+            nik: profileData.nik || "",
+            namaLengkap: profileData.nama_lengkap || "",
+            tempatLahir: "", // Not provided by API, keep empty for user input
+            tanggalLahir: profileData.tanggal_lahir || "",
+            jenisKelamin: profileData.jenis_kelamin || "",
+            nomorHp: profileData.no_hp || "",
+            alamatEmail: profileData.email || "",
+            provinsi: "", // Not provided by API, keep empty for user input
+            kabupaten: "", // Not provided by API, keep empty for user input
+            tingkatPendidikan: "", // Not provided by API, keep empty for user input
+            alamatRumah: "", // Not provided by API, keep empty for user input
+          });
+        } else {
+          setError("Gagal memuat data profil");
+        }
+      } catch (err) {
+        console.error("Error fetching profile data:", err);
+        setError("Terjadi kesalahan saat memuat data profil");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProfileData();
+  }, []);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({
@@ -94,6 +161,43 @@ export default function SikompetenProfileUpdatePage() {
     // Handle form submission here
     alert("Profile berhasil disimpan!");
   };
+
+  // Show loading state
+  if (loading) {
+    return (
+      <>
+        <Meta />
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-purple-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Memuat data profil...</p>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <>
+        <Meta />
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+          <div className="text-center">
+            <div className="bg-red-50 border border-red-200 rounded-lg p-6 max-w-md">
+              <p className="text-red-600 font-medium mb-4">{error}</p>
+              <Button 
+                onClick={() => window.location.reload()} 
+                className="bg-red-600 hover:bg-red-700 text-white"
+              >
+                Coba Lagi
+              </Button>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -167,7 +271,7 @@ export default function SikompetenProfileUpdatePage() {
                       <Label htmlFor="nik">Nomor Induk Kependudukan *</Label>
                       <Input
                         id="nik"
-                        value={formData.nik}
+                        value={maskNIK(formData.nik)}
                         readOnly
                         className="bg-gray-50 cursor-not-allowed"
                         maxLength={16}
