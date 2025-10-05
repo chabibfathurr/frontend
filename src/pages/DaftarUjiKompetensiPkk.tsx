@@ -5,6 +5,8 @@ import {
   Save,
   Upload,
   Check,
+  ChevronRight as ChevronRightIcon,
+  Home,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -89,15 +91,40 @@ export default function DaftarUjiKompetensiPkkPage() {
       <Meta />
       <div className="min-h-screen bg-gray-50">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {/* Breadcrumbs */}
+          <nav className="mb-6">
+            <ol className="flex items-center space-x-2 text-sm text-gray-500">
+              <li>
+                <Link 
+                  to="/sikompeten" 
+                  className="flex items-center hover:text-purple-600 transition-colors"
+                >
+                  <Home className="w-4 h-4 mr-1" />
+                  SiKompeten
+                </Link>
+              </li>
+              <li>
+                <ChevronRightIcon className="w-4 h-4" />
+              </li>
+              <li>
+                <Link 
+                  to="/sikompeten-daftar-uji-kompetensi"
+                  className="hover:text-purple-600 transition-colors"
+                >
+                  Data Uji Kompetensi
+                </Link>
+              </li>
+              <li>
+                <ChevronRightIcon className="w-4 h-4" />
+              </li>
+              <li className="text-gray-900 font-medium">
+                Daftar Uji Kompetensi
+              </li>
+            </ol>
+          </nav>
+
           {/* Header */}
           <div className="mb-6">
-            <Link 
-              to="/sikompeten-daftar-uji-kompetensi"
-              className="inline-flex items-center text-purple-600 hover:text-purple-700 mb-4"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Kembali ke Data Uji Kompetensi
-            </Link>
             <h1 className="text-2xl font-bold text-gray-900">Daftar Uji Kompetensi</h1>
           </div>
 
