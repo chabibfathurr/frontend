@@ -193,7 +193,10 @@ export default function SikompetenPage() {
                 Aksi Cepat
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <button className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                <Link
+                  to="/sikompeten-daftar-uji-kompetensi"
+                  className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                >
                   <BookOpen className="w-5 h-5 text-blue-600 mr-3" />
                   <div className="text-left">
                     <p className="font-medium text-gray-900">Daftar Uji Kompetensi</p>
@@ -201,7 +204,7 @@ export default function SikompetenPage() {
                       Klik disini untuk Daftar Uji Kompetensi
                     </p>
                   </div>
-                </button>
+                </Link>
 
                 <button className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
                   <Calendar className="w-5 h-5 text-green-600 mr-3" />

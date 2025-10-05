@@ -9,6 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SikompetenDaftarUjiKompetensiPkkRouteImport } from './routes/sikompeten-daftar-uji-kompetensi-pkk'
+import { Route as SikompetenDaftarUjiKompetensiRouteImport } from './routes/sikompeten-daftar-uji-kompetensi'
 import { Route as SikompetenRouteImport } from './routes/sikompeten'
 import { Route as PendaftaranPkkRouteImport } from './routes/pendaftaran-pkk'
 import { Route as PendaftaranRouteImport } from './routes/pendaftaran'
@@ -17,6 +19,18 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as PesertaUuidRouteImport } from './routes/peserta.$uuid'
 import { Route as PendaftaranSuccessRouteImport } from './routes/pendaftaran_.success'
 
+const SikompetenDaftarUjiKompetensiPkkRoute =
+  SikompetenDaftarUjiKompetensiPkkRouteImport.update({
+    id: '/sikompeten-daftar-uji-kompetensi-pkk',
+    path: '/sikompeten-daftar-uji-kompetensi-pkk',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const SikompetenDaftarUjiKompetensiRoute =
+  SikompetenDaftarUjiKompetensiRouteImport.update({
+    id: '/sikompeten-daftar-uji-kompetensi',
+    path: '/sikompeten-daftar-uji-kompetensi',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const SikompetenRoute = SikompetenRouteImport.update({
   id: '/sikompeten',
   path: '/sikompeten',
@@ -59,6 +73,8 @@ export interface FileRoutesByFullPath {
   '/pendaftaran': typeof PendaftaranRoute
   '/pendaftaran-pkk': typeof PendaftaranPkkRoute
   '/sikompeten': typeof SikompetenRoute
+  '/sikompeten-daftar-uji-kompetensi': typeof SikompetenDaftarUjiKompetensiRoute
+  '/sikompeten-daftar-uji-kompetensi-pkk': typeof SikompetenDaftarUjiKompetensiPkkRoute
   '/pendaftaran/success': typeof PendaftaranSuccessRoute
   '/peserta/$uuid': typeof PesertaUuidRoute
 }
@@ -68,6 +84,8 @@ export interface FileRoutesByTo {
   '/pendaftaran': typeof PendaftaranRoute
   '/pendaftaran-pkk': typeof PendaftaranPkkRoute
   '/sikompeten': typeof SikompetenRoute
+  '/sikompeten-daftar-uji-kompetensi': typeof SikompetenDaftarUjiKompetensiRoute
+  '/sikompeten-daftar-uji-kompetensi-pkk': typeof SikompetenDaftarUjiKompetensiPkkRoute
   '/pendaftaran/success': typeof PendaftaranSuccessRoute
   '/peserta/$uuid': typeof PesertaUuidRoute
 }
@@ -78,6 +96,8 @@ export interface FileRoutesById {
   '/pendaftaran': typeof PendaftaranRoute
   '/pendaftaran-pkk': typeof PendaftaranPkkRoute
   '/sikompeten': typeof SikompetenRoute
+  '/sikompeten-daftar-uji-kompetensi': typeof SikompetenDaftarUjiKompetensiRoute
+  '/sikompeten-daftar-uji-kompetensi-pkk': typeof SikompetenDaftarUjiKompetensiPkkRoute
   '/pendaftaran_/success': typeof PendaftaranSuccessRoute
   '/peserta/$uuid': typeof PesertaUuidRoute
 }
@@ -89,6 +109,8 @@ export interface FileRouteTypes {
     | '/pendaftaran'
     | '/pendaftaran-pkk'
     | '/sikompeten'
+    | '/sikompeten-daftar-uji-kompetensi'
+    | '/sikompeten-daftar-uji-kompetensi-pkk'
     | '/pendaftaran/success'
     | '/peserta/$uuid'
   fileRoutesByTo: FileRoutesByTo
@@ -98,6 +120,8 @@ export interface FileRouteTypes {
     | '/pendaftaran'
     | '/pendaftaran-pkk'
     | '/sikompeten'
+    | '/sikompeten-daftar-uji-kompetensi'
+    | '/sikompeten-daftar-uji-kompetensi-pkk'
     | '/pendaftaran/success'
     | '/peserta/$uuid'
   id:
@@ -107,6 +131,8 @@ export interface FileRouteTypes {
     | '/pendaftaran'
     | '/pendaftaran-pkk'
     | '/sikompeten'
+    | '/sikompeten-daftar-uji-kompetensi'
+    | '/sikompeten-daftar-uji-kompetensi-pkk'
     | '/pendaftaran_/success'
     | '/peserta/$uuid'
   fileRoutesById: FileRoutesById
@@ -117,12 +143,28 @@ export interface RootRouteChildren {
   PendaftaranRoute: typeof PendaftaranRoute
   PendaftaranPkkRoute: typeof PendaftaranPkkRoute
   SikompetenRoute: typeof SikompetenRoute
+  SikompetenDaftarUjiKompetensiRoute: typeof SikompetenDaftarUjiKompetensiRoute
+  SikompetenDaftarUjiKompetensiPkkRoute: typeof SikompetenDaftarUjiKompetensiPkkRoute
   PendaftaranSuccessRoute: typeof PendaftaranSuccessRoute
   PesertaUuidRoute: typeof PesertaUuidRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sikompeten-daftar-uji-kompetensi-pkk': {
+      id: '/sikompeten-daftar-uji-kompetensi-pkk'
+      path: '/sikompeten-daftar-uji-kompetensi-pkk'
+      fullPath: '/sikompeten-daftar-uji-kompetensi-pkk'
+      preLoaderRoute: typeof SikompetenDaftarUjiKompetensiPkkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sikompeten-daftar-uji-kompetensi': {
+      id: '/sikompeten-daftar-uji-kompetensi'
+      path: '/sikompeten-daftar-uji-kompetensi'
+      fullPath: '/sikompeten-daftar-uji-kompetensi'
+      preLoaderRoute: typeof SikompetenDaftarUjiKompetensiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sikompeten': {
       id: '/sikompeten'
       path: '/sikompeten'
@@ -181,6 +223,8 @@ const rootRouteChildren: RootRouteChildren = {
   PendaftaranRoute: PendaftaranRoute,
   PendaftaranPkkRoute: PendaftaranPkkRoute,
   SikompetenRoute: SikompetenRoute,
+  SikompetenDaftarUjiKompetensiRoute: SikompetenDaftarUjiKompetensiRoute,
+  SikompetenDaftarUjiKompetensiPkkRoute: SikompetenDaftarUjiKompetensiPkkRoute,
   PendaftaranSuccessRoute: PendaftaranSuccessRoute,
   PesertaUuidRoute: PesertaUuidRoute,
 }

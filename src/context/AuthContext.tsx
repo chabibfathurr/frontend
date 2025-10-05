@@ -178,7 +178,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   /** Redirect after successful login */
   const redirectAfterLogin = () => {
     const intendedUrl = getIntendedUrl();
-    if (intendedUrl && intendedUrl !== "/ukompetensi") {
+    if (intendedUrl && intendedUrl !== "/sikompeten") {
       clearIntendedUrl();
       window.location.href = intendedUrl;
     } else {
