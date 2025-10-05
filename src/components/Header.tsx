@@ -1,14 +1,18 @@
 import React, { useEffect, useState } from "react";
-import { LogIn, UserPlus, ArrowUpCircle, LogOut } from "lucide-react";
+import { LogIn, UserPlus, ArrowUpCircle, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import logo from "@/assets/header-logo.png";
 import { useAuth } from "@/context/AuthContext";
 
 const Header: React.FC = () => {
   const { isAuthenticated, user, logout } = useAuth();
+  const location = useLocation();
   const [isSticky, setIsSticky] = useState(false);
   const [showGoTop, setShowGoTop] = useState(false);
+
+  // Check if current page starts with sikompeten
+  const isOnSikompetenPage = location.pathname.startsWith("/sikompeten");
 
   useEffect(() => {
     let ticking = false;
@@ -34,6 +38,10 @@ const Header: React.FC = () => {
     window.location.href = "/";
   };
 
+  const handleGoToSikompeten = () => {
+    window.location.href = "/sikompeten";
+  };
+
   return (
     <>
       <header
@@ -49,16 +57,29 @@ const Header: React.FC = () => {
           <div className="flex items-center gap-3">
             {isAuthenticated ? (
               <>
-                {/* Show Logout button when logged in */}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="flex items-center gap-2"
-                  onClick={handleLogout}
-                >
-                  <LogOut className="w-4 h-4" />
-                  Logout
-                </Button>
+                {isOnSikompetenPage ? (
+                  /* Show Logout button when on sikompeten pages */
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex items-center gap-2"
+                    onClick={handleLogout}
+                  >
+                    <LogOut className="w-4 h-4" />
+                    Logout
+                  </Button>
+                ) : (
+                  /* Show user name button when NOT on sikompeten pages */
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex items-center gap-2"
+                    onClick={handleGoToSikompeten}
+                  >
+                    <User className="w-4 h-4" />
+                    {user?.nama || "User"}
+                  </Button>
+                )}
               </>
             ) : (
               <>

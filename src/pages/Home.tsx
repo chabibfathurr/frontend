@@ -65,15 +65,20 @@ function HomePage() {
 
         {/* CTA Buttons */}
         <div className="flex flex-col sm:flex-col gap-4 justify-center items-center pt-6">
-          <Link to="/login" className="w-full sm:w-auto">
-            <Button
-              size="lg"
-              className="w-full sm:w-auto bg-primary hover:bg-accent shadow-lg hover:shadow-xl transition-all duration-300 text-base md:text-lg px-8 py-6 rounded-xl font-medium"
-            >
-              <LockKeyhole className="w-5 h-5 mr-2" />
-              Klik disini untuk Akses Sistem Informasi Uji Kompetensi!
-            </Button>
-          </Link>
+          <Button
+            size="lg"
+            className="w-full sm:w-auto bg-primary hover:bg-accent shadow-lg hover:shadow-xl transition-all duration-300 text-base md:text-lg px-8 py-6 rounded-xl font-medium"
+            onClick={() => {
+              if (isAuthenticated) {
+                window.location.href = "/sikompeten";
+              } else {
+                window.location.href = "/login";
+              }
+            }}
+          >
+            <LockKeyhole className="w-5 h-5 mr-2" />
+            Klik disini untuk Akses Sistem Informasi Uji Kompetensi!
+          </Button>
 
           <Link to="/pendaftaran" className="w-full sm:w-auto">
             <Button
